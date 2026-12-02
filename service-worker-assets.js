@@ -1,5 +1,5 @@
 self.assetsManifest = {
-  "version": "AJTo8ZIh",
+  "version": "BBbIhf4Y",
   "assets": [
     {
       "hash": "sha256-AbpHGcgLb+kRsJGnwFEktk7uzpZOCcBY74+YBdrKVGs=",
@@ -298,24 +298,24 @@ self.assetsManifest = {
       "url": "_framework/OllamaSharp.a0rcpwpf1k.wasm"
     },
     {
-      "hash": "sha256-+8C4UgUqTBmUBWTVE8dqOIyxFZgusUN7T/5tBgYgDKQ=",
-      "url": "_framework/OmniFlow.MAF.Agents.Razor.19s08a0tai.wasm"
+      "hash": "sha256-C73r6Dv2mzuDtQA2P5EHu/44ZVgAq49W5+Qyif7OTYc=",
+      "url": "_framework/OmniFlow.MAF.Agents.Razor.dym7bertcw.wasm"
     },
     {
-      "hash": "sha256-fzC304lYQn6rFjtRDxgNizepOj3u0b+qydiF+gyy790=",
-      "url": "_framework/OmniFlow.MAF.Agents.t18ru8jxjq.wasm"
+      "hash": "sha256-d/2vgE3mG5oM+HtAo9UUKtNqc7jvpPSl9ThJrASkES4=",
+      "url": "_framework/OmniFlow.MAF.Agents.zhn2ungyvx.wasm"
     },
     {
-      "hash": "sha256-w9Qvjju5pvqE9QKMAPrZJUv2JupYNdt0pNnRPLtLzn0=",
-      "url": "_framework/OpenExamSuite.Core.56azlmckhc.wasm"
+      "hash": "sha256-OKz/a0D5AlmiSgO2A14KBpYLyi59Ip5CiZjMgnqMrJU=",
+      "url": "_framework/OpenExamSuite.Core.cbb2ivoo8c.wasm"
     },
     {
-      "hash": "sha256-lvW3s06zIcWul4kkYktYdn06iuWOYhV3lrnFHQYLaig=",
-      "url": "_framework/OpenExamSuite.ExamIO.qksrh0trvr.wasm"
+      "hash": "sha256-dVlR9+C2OmRiQtykiE25LxLOkI83JVrO6tAy6nQ03YU=",
+      "url": "_framework/OpenExamSuite.ExamIO.tytbt03mbk.wasm"
     },
     {
-      "hash": "sha256-Gl002JmCxyGeWZDd+FynTUZMOP9HqHjva02awQrzH2k=",
-      "url": "_framework/OpenExamSuite.Logging.6wazpiof3g.wasm"
+      "hash": "sha256-8j59GP2ATHdLiUXQxRJx3cDADayCOhUcfvncgz+FbRU=",
+      "url": "_framework/OpenExamSuite.Logging.i0q150mamf.wasm"
     },
     {
       "hash": "sha256-y+6uuCyB5P3+isY7S5B1bDTE07u0MdogKcMSCulTJVA=",
@@ -354,16 +354,16 @@ self.assetsManifest = {
       "url": "_framework/PdfSharp.hu77is8e7g.wasm"
     },
     {
-      "hash": "sha256-A5beM8yUACz4ljO5YIECuhAsb/07beBnNh9aWQmP4as=",
-      "url": "_framework/ProfessionalHub.AI.PortableRuntime.5ij972vo9w.wasm"
+      "hash": "sha256-UsZECx/QIAmy8quIBSDVUIo48bFbIu1KGYtpNGlJMPU=",
+      "url": "_framework/ProfessionalHub.AI.PortableRuntime.uwtlbtvtph.wasm"
     },
     {
-      "hash": "sha256-FJRdcSwTTo9lCJFbs27VTrcMIPn2Q0YIBzRVb2WFDDk=",
-      "url": "_framework/ProfessionalHub.Core.05qv6mmnwo.wasm"
+      "hash": "sha256-rpqZ42AdHjrQ/xqomsj4Kew9uta46nFOPRklVJO5oK0=",
+      "url": "_framework/ProfessionalHub.Core.is5s90j6ga.wasm"
     },
     {
-      "hash": "sha256-4PV0KKh6soG5RU30s13XQ8wt8m4lfT8PDJUL3+iqk9w=",
-      "url": "_framework/ProfessionalHub.s94aqf6mui.wasm"
+      "hash": "sha256-e6zwjn4yWYYjrpjBzmHPls2uQn5CTgNCEYoVUaLwc1Y=",
+      "url": "_framework/ProfessionalHub.jq4e9dev9g.wasm"
     },
     {
       "hash": "sha256-CA1wXkif2eDEuNlpvC3RODWssdxQyADXaF3tpYDailg=",
@@ -650,7 +650,7 @@ self.assetsManifest = {
       "url": "_framework/de/Radzen.Blazor.resources.xiuphokaq2.wasm"
     },
     {
-      "hash": "sha256-P0ljV7xT3gcYCSfFf7EVmPmbXx5PlUfrSVJRh9M15ws=",
+      "hash": "sha256-L8t30LOEiSNNwpQIakEweBIuPH7GybpYJ0Xtc7z0lrg=",
       "url": "_framework/dotnet.js"
     },
     {
@@ -906,7 +906,7 @@ self.assetsManifest = {
       "url": "js/secure-store.js"
     },
     {
-      "hash": "sha256-ztaIDWe3EE3x0/wvOcLXdOnVQYQRmbtmpLO457CpJCg=",
+      "hash": "sha256-455YMu/9D95w9bRVk5Mv2c3DsyK0k1+2PWoXRGerqPQ=",
       "url": "js/session-folder.js"
     },
     {

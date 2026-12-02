@@ -1,654 +1,940 @@
 //! Licensed to the .NET Foundation under one or more agreements.
 //! The .NET Foundation licenses this file to you under the MIT license.
 
-var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,8,1,6,0,6,64,25,11,11])),o=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,15,1,13,0,65,1,253,15,65,2,253,15,253,128,2,11])),n=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])),r=Symbol.for("wasm promise_control");function i(e,t){let o=null;const n=new Promise((function(n,r){o={isDone:!1,promise:null,resolve:t=>{o.isDone||(o.isDone=!0,n(t),e&&e())},reject:e=>{o.isDone||(o.isDone=!0,r(e),t&&t())}}}));o.promise=n;const i=n;return i[r]=o,{promise:i,promise_control:o}}function s(e){return e[r]}function a(e){e&&function(e){return void 0!==e[r]}(e)||Be(!1,"Promise is not controllable")}const l="__mono_message__",c=["debug","log","trace","warn","info","error"],d="MONO_WASM: ";let u,f,m,g,p,h;function w(e){g=e}function b(e){if(Pe.diagnosticTracing){const t="function"==typeof e?e():e;console.debug(d+t)}}function y(e,...t){console.info(d+e,...t)}function v(e,...t){console.info(e,...t)}function E(e,...t){console.warn(d+e,...t)}function _(e,...t){if(t&&t.length>0&&t[0]&&"object"==typeof t[0]){if(t[0].silent)return;if(t[0].toString)return void console.error(d+e,t[0].toString())}console.error(d+e,...t)}function x(e,t,o){return function(...n){try{let r=n[0];if(void 0===r)r="undefined";else if(null===r)r="null";else if("function"==typeof r)r=r.toString();else if("string"!=typeof r)try{r=JSON.stringify(r)}catch(e){r=r.toString()}t(o?JSON.stringify({method:e,payload:r,arguments:n.slice(1)}):[e+r,...n.slice(1)])}catch(e){m.error(`proxyConsole failed: ${e}`)}}}function j(e,t,o){f=t,g=e,m={...t};const n=`${o}/console`.replace("https://","wss://").replace("http://","ws://");u=new WebSocket(n),u.addEventListener("error",A),u.addEventListener("close",S),function(){for(const e of c)f[e]=x(`console.${e}`,T,!0)}()}function R(e){let t=30;const o=()=>{u?0==u.bufferedAmount||0==t?(e&&v(e),function(){for(const e of c)f[e]=x(`console.${e}`,m.log,!1)}(),u.removeEventListener("error",A),u.removeEventListener("close",S),u.close(1e3,e),u=void 0):(t--,globalThis.setTimeout(o,100)):e&&m&&m.log(e)};o()}function T(e){u&&u.readyState===WebSocket.OPEN?u.send(e):m.log(e)}function A(e){m.error(`[${g}] proxy console websocket error: ${e}`,e)}function S(e){m.debug(`[${g}] proxy console websocket closed: ${e}`,e)}function D(){Pe.preferredIcuAsset=O(Pe.config);let e="invariant"==Pe.config.globalizationMode;if(!e)if(Pe.preferredIcuAsset)Pe.diagnosticTracing&&b("ICU data archive(s) available, disabling invariant mode");else{if("custom"===Pe.config.globalizationMode||"all"===Pe.config.globalizationMode||"sharded"===Pe.config.globalizationMode){const e="invariant globalization mode is inactive and no ICU data archives are available";throw _(`ERROR: ${e}`),new Error(e)}Pe.diagnosticTracing&&b("ICU data archive(s) not available, using invariant globalization mode"),e=!0,Pe.preferredIcuAsset=null}const t="DOTNET_SYSTEM_GLOBALIZATION_INVARIANT",o=Pe.config.environmentVariables;if(void 0===o[t]&&e&&(o[t]="1"),void 0===o.TZ)try{const e=Intl.DateTimeFormat().resolvedOptions().timeZone||null;e&&(o.TZ=e)}catch(e){y("failed to detect timezone, will fallback to UTC")}}function O(e){var t;if((null===(t=e.resources)||void 0===t?void 0:t.icu)&&"invariant"!=e.globalizationMode){const t=e.applicationCulture||(ke?globalThis.navigator&&globalThis.navigator.languages&&globalThis.navigator.languages[0]:Intl.DateTimeFormat().resolvedOptions().locale),o=e.resources.icu;let n=null;if("custom"===e.globalizationMode){if(o.length>=1)return o[0].name}else t&&"all"!==e.globalizationMode?"sharded"===e.globalizationMode&&(n=function(e){const t=e.split("-")[0];return"en"===t||["fr","fr-FR","it","it-IT","de","de-DE","es","es-ES"].includes(e)?"icudt_EFIGS.dat":["zh","ko","ja"].includes(t)?"icudt_CJK.dat":"icudt_no_CJK.dat"}(t)):n="icudt.dat";if(n)for(let e=0;e<o.length;e++){const t=o[e];if(t.virtualPath===n)return t.name}}return e.globalizationMode="invariant",null}(new Date).valueOf();const C=class{constructor(e){this.url=e}toString(){return this.url}};async function k(e,t){try{const o="function"==typeof globalThis.fetch;if(Se){const n=e.startsWith("file://");if(!n&&o)return globalThis.fetch(e,t||{credentials:"same-origin"});p||(h=Ne.require("url"),p=Ne.require("fs")),n&&(e=h.fileURLToPath(e));const r=await p.promises.readFile(e);return{ok:!0,headers:{length:0,get:()=>null},url:e,arrayBuffer:()=>r,json:()=>JSON.parse(r),text:()=>{throw new Error("NotImplementedException")}}}if(o)return globalThis.fetch(e,t||{credentials:"same-origin"});if("function"==typeof read)return{ok:!0,url:e,headers:{length:0,get:()=>null},arrayBuffer:()=>new Uint8Array(read(e,"binary")),json:()=>JSON.parse(read(e,"utf8")),text:()=>read(e,"utf8")}}catch(t){return{ok:!1,url:e,status:500,headers:{length:0,get:()=>null},statusText:"ERR28: "+t,arrayBuffer:()=>{throw t},json:()=>{throw t},text:()=>{throw t}}}throw new Error("No fetch implementation available")}function I(e){return"string"!=typeof e&&Be(!1,"url must be a string"),!M(e)&&0!==e.indexOf("./")&&0!==e.indexOf("../")&&globalThis.URL&&globalThis.document&&globalThis.document.baseURI&&(e=new URL(e,globalThis.document.baseURI).toString()),e}const U=/^[a-zA-Z][a-zA-Z\d+\-.]*?:\/\//,P=/[a-zA-Z]:[\\/]/;function M(e){return Se||Ie?e.startsWith("/")||e.startsWith("\\")||-1!==e.indexOf("///")||P.test(e):U.test(e)}let L,N=0;const $=[],z=[],W=new Map,F={"js-module-threads":!0,"js-module-runtime":!0,"js-module-dotnet":!0,"js-module-native":!0,"js-module-diagnostics":!0},B={...F,"js-module-library-initializer":!0},V={...F,dotnetwasm:!0,heap:!0,manifest:!0},q={...B,manifest:!0},H={...B,dotnetwasm:!0},J={dotnetwasm:!0,symbols:!0},Z={...B,dotnetwasm:!0,symbols:!0},Q={symbols:!0};function G(e){return!("icu"==e.behavior&&e.name!=Pe.preferredIcuAsset)}function K(e,t,o){null!=t||(t=[]),Be(1==t.length,`Expect to have one ${o} asset in resources`);const n=t[0];return n.behavior=o,X(n),e.push(n),n}function X(e){V[e.behavior]&&W.set(e.behavior,e)}function Y(e){Be(V[e],`Unknown single asset behavior ${e}`);const t=W.get(e);if(t&&!t.resolvedUrl)if(t.resolvedUrl=Pe.locateFile(t.name),F[t.behavior]){const e=ge(t);e?("string"!=typeof e&&Be(!1,"loadBootResource response for 'dotnetjs' type should be a URL string"),t.resolvedUrl=e):t.resolvedUrl=ce(t.resolvedUrl,t.behavior)}else if("dotnetwasm"!==t.behavior)throw new Error(`Unknown single asset behavior ${e}`);return t}function ee(e){const t=Y(e);return Be(t,`Single asset for ${e} not found`),t}let te=!1;async function oe(){if(!te){te=!0,Pe.diagnosticTracing&&b("mono_download_assets");try{const e=[],t=[],o=(e,t)=>{!Z[e.behavior]&&G(e)&&Pe.expected_instantiated_assets_count++,!H[e.behavior]&&G(e)&&(Pe.expected_downloaded_assets_count++,t.push(se(e)))};for(const t of $)o(t,e);for(const e of z)o(e,t);Pe.allDownloadsQueued.promise_control.resolve(),Promise.all([...e,...t]).then((()=>{Pe.allDownloadsFinished.promise_control.resolve()})).catch((e=>{throw Pe.err("Error in mono_download_assets: "+e),Xe(1,e),e})),await Pe.runtimeModuleLoaded.promise;const n=async e=>{const t=await e;if(t.buffer){if(!Z[t.behavior]){t.buffer&&"object"==typeof t.buffer||Be(!1,"asset buffer must be array-like or buffer-like or promise of these"),"string"!=typeof t.resolvedUrl&&Be(!1,"resolvedUrl must be string");const e=t.resolvedUrl,o=await t.buffer,n=new Uint8Array(o);pe(t),await Ue.beforeOnRuntimeInitialized.promise,Ue.instantiate_asset(t,e,n)}}else J[t.behavior]?("symbols"===t.behavior&&(await Ue.instantiate_symbols_asset(t),pe(t)),J[t.behavior]&&++Pe.actual_downloaded_assets_count):(t.isOptional||Be(!1,"Expected asset to have the downloaded buffer"),!H[t.behavior]&&G(t)&&Pe.expected_downloaded_assets_count--,!Z[t.behavior]&&G(t)&&Pe.expected_instantiated_assets_count--)},r=[],i=[];for(const t of e)r.push(n(t));for(const e of t)i.push(n(e));Promise.all(r).then((()=>{Ce||Ue.coreAssetsInMemory.promise_control.resolve()})).catch((e=>{throw Pe.err("Error in mono_download_assets: "+e),Xe(1,e),e})),Promise.all(i).then((async()=>{Ce||(await Ue.coreAssetsInMemory.promise,Ue.allAssetsInMemory.promise_control.resolve())})).catch((e=>{throw Pe.err("Error in mono_download_assets: "+e),Xe(1,e),e}))}catch(e){throw Pe.err("Error in mono_download_assets: "+e),e}}}let ne=!1;function re(){if(ne)return;ne=!0;const e=Pe.config,t=[];if(e.assets)for(const t of e.assets)"object"!=typeof t&&Be(!1,`asset must be object, it was ${typeof t} : ${t}`),"string"!=typeof t.behavior&&Be(!1,"asset behavior must be known string"),"string"!=typeof t.name&&Be(!1,"asset name must be string"),t.resolvedUrl&&"string"!=typeof t.resolvedUrl&&Be(!1,"asset resolvedUrl could be string"),t.hash&&"string"!=typeof t.hash&&Be(!1,"asset resolvedUrl could be string"),t.pendingDownload&&"object"!=typeof t.pendingDownload&&Be(!1,"asset pendingDownload could be object"),t.isCore?$.push(t):z.push(t),X(t);else if(e.resources){const o=e.resources;o.wasmNative||Be(!1,"resources.wasmNative must be defined"),o.jsModuleNative||Be(!1,"resources.jsModuleNative must be defined"),o.jsModuleRuntime||Be(!1,"resources.jsModuleRuntime must be defined"),K(z,o.wasmNative,"dotnetwasm"),K(t,o.jsModuleNative,"js-module-native"),K(t,o.jsModuleRuntime,"js-module-runtime"),o.jsModuleDiagnostics&&K(t,o.jsModuleDiagnostics,"js-module-diagnostics");const n=(e,t,o)=>{const n=e;n.behavior=t,o?(n.isCore=!0,$.push(n)):z.push(n)};if(o.coreAssembly)for(let e=0;e<o.coreAssembly.length;e++)n(o.coreAssembly[e],"assembly",!0);if(o.assembly)for(let e=0;e<o.assembly.length;e++)n(o.assembly[e],"assembly",!o.coreAssembly);if(0!=e.debugLevel&&Pe.isDebuggingSupported()){if(o.corePdb)for(let e=0;e<o.corePdb.length;e++)n(o.corePdb[e],"pdb",!0);if(o.pdb)for(let e=0;e<o.pdb.length;e++)n(o.pdb[e],"pdb",!o.corePdb)}if(e.loadAllSatelliteResources&&o.satelliteResources)for(const e in o.satelliteResources)for(let t=0;t<o.satelliteResources[e].length;t++){const r=o.satelliteResources[e][t];r.culture=e,n(r,"resource",!o.coreAssembly)}if(o.coreVfs)for(let e=0;e<o.coreVfs.length;e++)n(o.coreVfs[e],"vfs",!0);if(o.vfs)for(let e=0;e<o.vfs.length;e++)n(o.vfs[e],"vfs",!o.coreVfs);const r=O(e);if(r&&o.icu)for(let e=0;e<o.icu.length;e++){const t=o.icu[e];t.name===r&&n(t,"icu",!1)}if(o.wasmSymbols)for(let e=0;e<o.wasmSymbols.length;e++)n(o.wasmSymbols[e],"symbols",!1)}if(e.appsettings)for(let t=0;t<e.appsettings.length;t++){const o=e.appsettings[t],n=he(o);"appsettings.json"!==n&&n!==`appsettings.${e.applicationEnvironment}.json`||z.push({name:o,behavior:"vfs",cache:"no-cache",useCredentials:!0})}e.assets=[...$,...z,...t]}async function ie(e){const t=await se(e);return await t.pendingDownloadInternal.response,t.buffer}async function se(e){try{return await ae(e)}catch(t){if(!Pe.enableDownloadRetry)throw t;if(Ie||Se)throw t;if(e.pendingDownload&&e.pendingDownloadInternal==e.pendingDownload)throw t;if(e.resolvedUrl&&-1!=e.resolvedUrl.indexOf("file://"))throw t;if(t&&404==t.status)throw t;e.pendingDownloadInternal=void 0,await Pe.allDownloadsQueued.promise;try{return Pe.diagnosticTracing&&b(`Retrying download '${e.name}'`),await ae(e)}catch(t){return e.pendingDownloadInternal=void 0,await new Promise((e=>globalThis.setTimeout(e,100))),Pe.diagnosticTracing&&b(`Retrying download (2) '${e.name}' after delay`),await ae(e)}}}async function ae(e){for(;L;)await L.promise;try{++N,N==Pe.maxParallelDownloads&&(Pe.diagnosticTracing&&b("Throttling further parallel downloads"),L=i());const t=await async function(e){if(e.pendingDownload&&(e.pendingDownloadInternal=e.pendingDownload),e.pendingDownloadInternal&&e.pendingDownloadInternal.response)return e.pendingDownloadInternal.response;if(e.buffer){const t=await e.buffer;return e.resolvedUrl||(e.resolvedUrl="undefined://"+e.name),e.pendingDownloadInternal={url:e.resolvedUrl,name:e.name,response:Promise.resolve({ok:!0,arrayBuffer:()=>t,json:()=>JSON.parse(new TextDecoder("utf-8").decode(t)),text:()=>{throw new Error("NotImplementedException")},headers:{get:()=>{}}})},e.pendingDownloadInternal.response}const t=e.loadRemote&&Pe.config.remoteSources?Pe.config.remoteSources:[""];let o;for(let n of t){n=n.trim(),"./"===n&&(n="");const t=le(e,n);e.name===t?Pe.diagnosticTracing&&b(`Attempting to download '${t}'`):Pe.diagnosticTracing&&b(`Attempting to download '${t}' for ${e.name}`);try{e.resolvedUrl=t;const n=fe(e);if(e.pendingDownloadInternal=n,o=await n.response,!o||!o.ok)continue;return o}catch(e){o||(o={ok:!1,url:t,status:0,statusText:""+e});continue}}const n=e.isOptional||e.name.match(/\.pdb$/)&&Pe.config.ignorePdbLoadErrors;if(o||Be(!1,`Response undefined ${e.name}`),!n){const t=new Error(`download '${o.url}' for ${e.name} failed ${o.status} ${o.statusText}`);throw t.status=o.status,t}y(`optional download '${o.url}' for ${e.name} failed ${o.status} ${o.statusText}`)}(e);return t?(J[e.behavior]||(e.buffer=await t.arrayBuffer(),++Pe.actual_downloaded_assets_count),e):e}finally{if(--N,L&&N==Pe.maxParallelDownloads-1){Pe.diagnosticTracing&&b("Resuming more parallel downloads");const e=L;L=void 0,e.promise_control.resolve()}}}function le(e,t){let o;return null==t&&Be(!1,`sourcePrefix must be provided for ${e.name}`),e.resolvedUrl?o=e.resolvedUrl:(o=""===t?"assembly"===e.behavior||"pdb"===e.behavior?e.name:"resource"===e.behavior&&e.culture&&""!==e.culture?`${e.culture}/${e.name}`:e.name:t+e.name,o=ce(Pe.locateFile(o),e.behavior)),o&&"string"==typeof o||Be(!1,"attemptUrl need to be path or url string"),o}function ce(e,t){return Pe.modulesUniqueQuery&&q[t]&&(e+=Pe.modulesUniqueQuery),e}let de=0;const ue=new Set;function fe(e){try{e.resolvedUrl||Be(!1,"Request's resolvedUrl must be set");const t=function(e){let t=e.resolvedUrl;if(Pe.loadBootResource){const o=ge(e);if(o instanceof Promise)return o;"string"==typeof o&&(t=o)}const o={};return e.cache?o.cache=e.cache:Pe.config.disableNoCacheFetch||(o.cache="no-cache"),e.useCredentials?o.credentials="include":!Pe.config.disableIntegrityCheck&&e.hash&&(o.integrity=e.hash),Pe.fetch_like(t,o)}(e),o={name:e.name,url:e.resolvedUrl,response:t};return ue.add(e.name),o.response.then((()=>{"assembly"==e.behavior&&Pe.loadedAssemblies.push(e.name),de++,Pe.onDownloadResourceProgress&&Pe.onDownloadResourceProgress(de,ue.size)})),o}catch(t){const o={ok:!1,url:e.resolvedUrl,status:500,statusText:"ERR29: "+t,arrayBuffer:()=>{throw t},json:()=>{throw t}};return{name:e.name,url:e.resolvedUrl,response:Promise.resolve(o)}}}const me={resource:"assembly",assembly:"assembly",pdb:"pdb",icu:"globalization",vfs:"configuration",manifest:"manifest",dotnetwasm:"dotnetwasm","js-module-dotnet":"dotnetjs","js-module-native":"dotnetjs","js-module-runtime":"dotnetjs","js-module-threads":"dotnetjs"};function ge(e){var t;if(Pe.loadBootResource){const o=null!==(t=e.hash)&&void 0!==t?t:"",n=e.resolvedUrl,r=me[e.behavior];if(r){const t=Pe.loadBootResource(r,e.name,n,o,e.behavior);return"string"==typeof t?I(t):t}}}function pe(e){e.pendingDownloadInternal=null,e.pendingDownload=null,e.buffer=null,e.moduleExports=null}function he(e){let t=e.lastIndexOf("/");return t>=0&&t++,e.substring(t)}async function we(e){e&&await Promise.all((null!=e?e:[]).map((e=>async function(e){try{const t=e.name;if(!e.moduleExports){const o=ce(Pe.locateFile(t),"js-module-library-initializer");Pe.diagnosticTracing&&b(`Attempting to import '${o}' for ${e}`),e.moduleExports=await import(/*! webpackIgnore: true */o)}Pe.libraryInitializers.push({scriptName:t,exports:e.moduleExports})}catch(t){E(`Failed to import library initializer '${e}': ${t}`)}}(e))))}async function be(e,t){if(!Pe.libraryInitializers)return;const o=[];for(let n=0;n<Pe.libraryInitializers.length;n++){const r=Pe.libraryInitializers[n];r.exports[e]&&o.push(ye(r.scriptName,e,(()=>r.exports[e](...t))))}await Promise.all(o)}async function ye(e,t,o){try{await o()}catch(o){throw E(`Failed to invoke '${t}' on library initializer '${e}': ${o}`),Xe(1,o),o}}function ve(e,t){if(e===t)return e;const o={...t};return void 0!==o.assets&&o.assets!==e.assets&&(o.assets=[...e.assets||[],...o.assets||[]]),void 0!==o.resources&&(o.resources=_e(e.resources||{assembly:[],jsModuleNative:[],jsModuleRuntime:[],wasmNative:[]},o.resources)),void 0!==o.environmentVariables&&(o.environmentVariables={...e.environmentVariables||{},...o.environmentVariables||{}}),void 0!==o.runtimeOptions&&o.runtimeOptions!==e.runtimeOptions&&(o.runtimeOptions=[...e.runtimeOptions||[],...o.runtimeOptions||[]]),Object.assign(e,o)}function Ee(e,t){if(e===t)return e;const o={...t};return o.config&&(e.config||(e.config={}),o.config=ve(e.config,o.config)),Object.assign(e,o)}function _e(e,t){if(e===t)return e;const o={...t};return void 0!==o.coreAssembly&&(o.coreAssembly=[...e.coreAssembly||[],...o.coreAssembly||[]]),void 0!==o.assembly&&(o.assembly=[...e.assembly||[],...o.assembly||[]]),void 0!==o.lazyAssembly&&(o.lazyAssembly=[...e.lazyAssembly||[],...o.lazyAssembly||[]]),void 0!==o.corePdb&&(o.corePdb=[...e.corePdb||[],...o.corePdb||[]]),void 0!==o.pdb&&(o.pdb=[...e.pdb||[],...o.pdb||[]]),void 0!==o.jsModuleWorker&&(o.jsModuleWorker=[...e.jsModuleWorker||[],...o.jsModuleWorker||[]]),void 0!==o.jsModuleNative&&(o.jsModuleNative=[...e.jsModuleNative||[],...o.jsModuleNative||[]]),void 0!==o.jsModuleDiagnostics&&(o.jsModuleDiagnostics=[...e.jsModuleDiagnostics||[],...o.jsModuleDiagnostics||[]]),void 0!==o.jsModuleRuntime&&(o.jsModuleRuntime=[...e.jsModuleRuntime||[],...o.jsModuleRuntime||[]]),void 0!==o.wasmSymbols&&(o.wasmSymbols=[...e.wasmSymbols||[],...o.wasmSymbols||[]]),void 0!==o.wasmNative&&(o.wasmNative=[...e.wasmNative||[],...o.wasmNative||[]]),void 0!==o.icu&&(o.icu=[...e.icu||[],...o.icu||[]]),void 0!==o.satelliteResources&&(o.satelliteResources=function(e,t){if(e===t)return e;for(const o in t)e[o]=[...e[o]||[],...t[o]||[]];return e}(e.satelliteResources||{},o.satelliteResources||{})),void 0!==o.modulesAfterConfigLoaded&&(o.modulesAfterConfigLoaded=[...e.modulesAfterConfigLoaded||[],...o.modulesAfterConfigLoaded||[]]),void 0!==o.modulesAfterRuntimeReady&&(o.modulesAfterRuntimeReady=[...e.modulesAfterRuntimeReady||[],...o.modulesAfterRuntimeReady||[]]),void 0!==o.extensions&&(o.extensions={...e.extensions||{},...o.extensions||{}}),void 0!==o.vfs&&(o.vfs=[...e.vfs||[],...o.vfs||[]]),Object.assign(e,o)}function xe(){const e=Pe.config;if(e.environmentVariables=e.environmentVariables||{},e.runtimeOptions=e.runtimeOptions||[],e.resources=e.resources||{assembly:[],jsModuleNative:[],jsModuleWorker:[],jsModuleRuntime:[],wasmNative:[],vfs:[],satelliteResources:{}},e.assets){Pe.diagnosticTracing&&b("config.assets is deprecated, use config.resources instead");for(const t of e.assets){const o={};switch(t.behavior){case"assembly":o.assembly=[t];break;case"pdb":o.pdb=[t];break;case"resource":o.satelliteResources={},o.satelliteResources[t.culture]=[t];break;case"icu":o.icu=[t];break;case"symbols":o.wasmSymbols=[t];break;case"vfs":o.vfs=[t];break;case"dotnetwasm":o.wasmNative=[t];break;case"js-module-threads":o.jsModuleWorker=[t];break;case"js-module-runtime":o.jsModuleRuntime=[t];break;case"js-module-native":o.jsModuleNative=[t];break;case"js-module-diagnostics":o.jsModuleDiagnostics=[t];break;case"js-module-dotnet":break;default:throw new Error(`Unexpected behavior ${t.behavior} of asset ${t.name}`)}_e(e.resources,o)}}e.debugLevel,e.applicationEnvironment||(e.applicationEnvironment="Production"),e.applicationCulture&&(e.environmentVariables.LANG=`${e.applicationCulture}.UTF-8`),Ue.diagnosticTracing=Pe.diagnosticTracing=!!e.diagnosticTracing,Ue.waitForDebugger=e.waitForDebugger,Pe.maxParallelDownloads=e.maxParallelDownloads||Pe.maxParallelDownloads,Pe.enableDownloadRetry=void 0!==e.enableDownloadRetry?e.enableDownloadRetry:Pe.enableDownloadRetry}let je=!1;async function Re(e){var t;if(je)return void await Pe.afterConfigLoaded.promise;let o;try{if(e.configSrc||Pe.config&&0!==Object.keys(Pe.config).length&&(Pe.config.assets||Pe.config.resources)||(e.configSrc="dotnet.boot.js"),o=e.configSrc,je=!0,o&&(Pe.diagnosticTracing&&b("mono_wasm_load_config"),await async function(e){const t=e.configSrc,o=Pe.locateFile(t);let n=null;void 0!==Pe.loadBootResource&&(n=Pe.loadBootResource("manifest",t,o,"","manifest"));let r,i=null;if(n)if("string"==typeof n)n.includes(".json")?(i=await s(I(n)),r=await Ae(i)):r=(await import(I(n))).config;else{const e=await n;"function"==typeof e.json?(i=e,r=await Ae(i)):r=e.config}else o.includes(".json")?(i=await s(ce(o,"manifest")),r=await Ae(i)):r=(await import(ce(o,"manifest"))).config;function s(e){return Pe.fetch_like(e,{method:"GET",credentials:"include",cache:"no-cache"})}Pe.config.applicationEnvironment&&(r.applicationEnvironment=Pe.config.applicationEnvironment),ve(Pe.config,r)}(e)),xe(),await we(null===(t=Pe.config.resources)||void 0===t?void 0:t.modulesAfterConfigLoaded),await be("onRuntimeConfigLoaded",[Pe.config]),e.onConfigLoaded)try{await e.onConfigLoaded(Pe.config,Le),xe()}catch(e){throw _("onConfigLoaded() failed",e),e}xe(),Pe.afterConfigLoaded.promise_control.resolve(Pe.config)}catch(t){const n=`Failed to load config file ${o} ${t} ${null==t?void 0:t.stack}`;throw Pe.config=e.config=Object.assign(Pe.config,{message:n,error:t,isError:!0}),Xe(1,new Error(n)),t}}function Te(){return!!globalThis.navigator&&(Pe.isChromium||Pe.isFirefox)}async function Ae(e){const t=Pe.config,o=await e.json();t.applicationEnvironment||o.applicationEnvironment||(o.applicationEnvironment=e.headers.get("Blazor-Environment")||e.headers.get("DotNet-Environment")||void 0),o.environmentVariables||(o.environmentVariables={});const n=e.headers.get("DOTNET-MODIFIABLE-ASSEMBLIES");n&&(o.environmentVariables.DOTNET_MODIFIABLE_ASSEMBLIES=n);const r=e.headers.get("ASPNETCORE-BROWSER-TOOLS");return r&&(o.environmentVariables.__ASPNETCORE_BROWSER_TOOLS=r),o}"function"!=typeof importScripts||globalThis.onmessage||(globalThis.dotnetSidecar=!0);const Se="object"==typeof process&&"object"==typeof process.versions&&"string"==typeof process.versions.node,De="function"==typeof importScripts,Oe=De&&"undefined"!=typeof dotnetSidecar,Ce=De&&!Oe,ke="object"==typeof window||De&&!Se,Ie=!ke&&!Se;let Ue={},Pe={},Me={},Le={},Ne={},$e=!1;const ze={},We={config:ze},Fe={mono:{},binding:{},internal:Ne,module:We,loaderHelpers:Pe,runtimeHelpers:Ue,diagnosticHelpers:Me,api:Le};function Be(e,t){if(e)return;const o="Assert failed: "+("function"==typeof t?t():t),n=new Error(o);_(o,n),Ue.nativeAbort(n)}function Ve(){return void 0!==Pe.exitCode}function qe(){return Ue.runtimeReady&&!Ve()}function He(){Ve()&&Be(!1,`.NET runtime already exited with ${Pe.exitCode} ${Pe.exitReason}. You can use runtime.runMain() which doesn't exit the runtime.`),Ue.runtimeReady||Be(!1,".NET runtime didn't start yet. Please call dotnet.create() first.")}function Je(){ke&&(globalThis.addEventListener("unhandledrejection",et),globalThis.addEventListener("error",tt))}let Ze,Qe;function Ge(e){Qe&&Qe(e),Xe(e,Pe.exitReason)}function Ke(e){Ze&&Ze(e||Pe.exitReason),Xe(1,e||Pe.exitReason)}function Xe(t,o){var n,r;const i=o&&"object"==typeof o;t=i&&"number"==typeof o.status?o.status:void 0===t?-1:t;const s=i&&"string"==typeof o.message?o.message:""+o;(o=i?o:Ue.ExitStatus?function(e,t){const o=new Ue.ExitStatus(e);return o.message=t,o.toString=()=>t,o}(t,s):new Error("Exit with code "+t+" "+s)).status=t,o.message||(o.message=s);const a=""+(o.stack||(new Error).stack);try{Object.defineProperty(o,"stack",{get:()=>a})}catch(e){}const l=!!o.silent;if(o.silent=!0,Ve())Pe.diagnosticTracing&&b("mono_exit called after exit");else{try{We.onAbort==Ke&&(We.onAbort=Ze),We.onExit==Ge&&(We.onExit=Qe),ke&&(globalThis.removeEventListener("unhandledrejection",et),globalThis.removeEventListener("error",tt)),Ue.runtimeReady?(Ue.jiterpreter_dump_stats&&Ue.jiterpreter_dump_stats(!1),0===t&&(null===(n=Pe.config)||void 0===n?void 0:n.interopCleanupOnExit)&&Ue.forceDisposeProxies(!0,!0),e&&0!==t&&(null===(r=Pe.config)||void 0===r||r.dumpThreadsOnNonZeroExit)):(Pe.diagnosticTracing&&b(`abort_startup, reason: ${o}`),function(e){Pe.allDownloadsQueued.promise_control.reject(e),Pe.allDownloadsFinished.promise_control.reject(e),Pe.afterConfigLoaded.promise_control.reject(e),Pe.wasmCompilePromise.promise_control.reject(e),Pe.runtimeModuleLoaded.promise_control.reject(e),Ue.dotnetReady&&(Ue.dotnetReady.promise_control.reject(e),Ue.afterInstantiateWasm.promise_control.reject(e),Ue.beforePreInit.promise_control.reject(e),Ue.afterPreInit.promise_control.reject(e),Ue.afterPreRun.promise_control.reject(e),Ue.beforeOnRuntimeInitialized.promise_control.reject(e),Ue.afterOnRuntimeInitialized.promise_control.reject(e),Ue.afterPostRun.promise_control.reject(e))}(o))}catch(e){E("mono_exit A failed",e)}try{l||(function(e,t){if(0!==e&&t){const e=Ue.ExitStatus&&t instanceof Ue.ExitStatus?b:_;"string"==typeof t?e(t):(void 0===t.stack&&(t.stack=(new Error).stack+""),t.message?e(Ue.stringify_as_error_with_stack?Ue.stringify_as_error_with_stack(t.message+"\n"+t.stack):t.message+"\n"+t.stack):e(JSON.stringify(t)))}!Ce&&Pe.config&&(Pe.config.logExitCode?Pe.config.forwardConsoleLogsToWS?R("WASM EXIT "+e):v("WASM EXIT "+e):Pe.config.forwardConsoleLogsToWS&&R())}(t,o),function(e){if(ke&&!Ce&&Pe.config&&Pe.config.appendElementOnExit&&document){const t=document.createElement("label");t.id="tests_done",0!==e&&(t.style.background="red"),t.innerHTML=""+e,document.body.appendChild(t)}}(t))}catch(e){E("mono_exit B failed",e)}Pe.exitCode=t,Pe.exitReason||(Pe.exitReason=o),!Ce&&Ue.runtimeReady&&We.runtimeKeepalivePop()}if(Pe.config&&Pe.config.asyncFlushOnExit&&0===t)throw(async()=>{try{await async function(){try{const e=await import(/*! webpackIgnore: true */"process"),t=e=>new Promise(((t,o)=>{e.on("error",o),e.end("","utf8",t)})),o=t(e.stderr),n=t(e.stdout);let r;const i=new Promise((e=>{r=setTimeout((()=>e("timeout")),1e3)}));await Promise.race([Promise.all([n,o]),i]),clearTimeout(r)}catch(e){_(`flushing std* streams failed: ${e}`)}}()}finally{Ye(t,o)}})(),o;Ye(t,o)}function Ye(e,t){if(Ue.runtimeReady&&Ue.nativeExit)try{Ue.nativeExit(e)}catch(e){!Ue.ExitStatus||e instanceof Ue.ExitStatus||E("set_exit_code_and_quit_now failed: "+e.toString())}if(0!==e||!ke)throw Se&&Ne.process?Ne.process.exit(e):Ue.quit&&Ue.quit(e,t),t}function et(e){ot(e,e.reason,"rejection")}function tt(e){ot(e,e.error,"error")}function ot(e,t,o){e.preventDefault();try{t||(t=new Error("Unhandled "+o)),void 0===t.stack&&(t.stack=(new Error).stack),t.stack=t.stack+"",t.silent||(_("Unhandled error:",t),Xe(1,t))}catch(e){}}!function(e){if($e)throw new Error("Loader module already loaded");$e=!0,Ue=e.runtimeHelpers,Pe=e.loaderHelpers,Me=e.diagnosticHelpers,Le=e.api,Ne=e.internal,Object.assign(Le,{INTERNAL:Ne,invokeLibraryInitializers:be}),Object.assign(e.module,{config:ve(ze,{environmentVariables:{}})});const r={mono_wasm_bindings_is_ready:!1,config:e.module.config,diagnosticTracing:!1,nativeAbort:e=>{throw e||new Error("abort")},nativeExit:e=>{throw new Error("exit:"+e)}},l={gitHash:"8e0f8ed2312954727f8919d7d1c2f78b483b4ee7",config:e.module.config,diagnosticTracing:!1,maxParallelDownloads:16,enableDownloadRetry:!0,_loaded_files:[],loadedFiles:[],loadedAssemblies:[],libraryInitializers:[],workerNextNumber:1,actual_downloaded_assets_count:0,actual_instantiated_assets_count:0,expected_downloaded_assets_count:0,expected_instantiated_assets_count:0,afterConfigLoaded:i(),allDownloadsQueued:i(),allDownloadsFinished:i(),wasmCompilePromise:i(),runtimeModuleLoaded:i(),loadingWorkers:i(),is_exited:Ve,is_runtime_running:qe,assert_runtime_running:He,mono_exit:Xe,createPromiseController:i,getPromiseController:s,assertIsControllablePromise:a,mono_download_assets:oe,resolve_single_asset_path:ee,setup_proxy_console:j,set_thread_prefix:w,installUnhandledErrorHandler:Je,retrieve_asset_download:ie,invokeLibraryInitializers:be,isDebuggingSupported:Te,exceptions:t,simd:n,relaxedSimd:o};Object.assign(Ue,r),Object.assign(Pe,l)}(Fe);let nt,rt,it,st=!1,at=!1;async function lt(e){if(!at){if(at=!0,ke&&Pe.config.forwardConsoleLogsToWS&&void 0!==globalThis.WebSocket&&j("main",globalThis.console,globalThis.location.origin),We||Be(!1,"Null moduleConfig"),Pe.config||Be(!1,"Null moduleConfig.config"),"function"==typeof e){const t=e(Fe.api);if(t.ready)throw new Error("Module.ready couldn't be redefined.");Object.assign(We,t),Ee(We,t)}else{if("object"!=typeof e)throw new Error("Can't use moduleFactory callback of createDotnetRuntime function.");Ee(We,e)}await async function(e){if(Se){const e=await import(/*! webpackIgnore: true */"process"),t=14;if(e.versions.node.split(".")[0]<t)throw new Error(`NodeJS at '${e.execPath}' has too low version '${e.versions.node}', please use at least ${t}. See also https://aka.ms/dotnet-wasm-features`)}const t=/*! webpackIgnore: true */import.meta.url,o=t.indexOf("?");var n;if(o>0&&(Pe.modulesUniqueQuery=t.substring(o)),Pe.scriptUrl=t.replace(/\\/g,"/").replace(/[?#].*/,""),Pe.scriptDirectory=(n=Pe.scriptUrl).slice(0,n.lastIndexOf("/"))+"/",Pe.locateFile=e=>"URL"in globalThis&&globalThis.URL!==C?new URL(e,Pe.scriptDirectory).toString():M(e)?e:Pe.scriptDirectory+e,Pe.fetch_like=k,Pe.out=console.log,Pe.err=console.error,Pe.onDownloadResourceProgress=e.onDownloadResourceProgress,ke&&globalThis.navigator){const e=globalThis.navigator,t=e.userAgentData&&e.userAgentData.brands;t&&t.length>0?Pe.isChromium=t.some((e=>"Google Chrome"===e.brand||"Microsoft Edge"===e.brand||"Chromium"===e.brand)):e.userAgent&&(Pe.isChromium=e.userAgent.includes("Chrome"),Pe.isFirefox=e.userAgent.includes("Firefox"))}Ne.require=Se?await import(/*! webpackIgnore: true */"module").then((e=>e.createRequire(/*! webpackIgnore: true */import.meta.url))):Promise.resolve((()=>{throw new Error("require not supported")})),void 0===globalThis.URL&&(globalThis.URL=C)}(We)}}async function ct(e){return await lt(e),Ze=We.onAbort,Qe=We.onExit,We.onAbort=Ke,We.onExit=Ge,We.ENVIRONMENT_IS_PTHREAD?async function(){(function(){const e=new MessageChannel,t=e.port1,o=e.port2;t.addEventListener("message",(e=>{var n,r;n=JSON.parse(e.data.config),r=JSON.parse(e.data.monoThreadInfo),st?Pe.diagnosticTracing&&b("mono config already received"):(ve(Pe.config,n),Ue.monoThreadInfo=r,xe(),Pe.diagnosticTracing&&b("mono config received"),st=!0,Pe.afterConfigLoaded.promise_control.resolve(Pe.config),ke&&n.forwardConsoleLogsToWS&&void 0!==globalThis.WebSocket&&Pe.setup_proxy_console("worker-idle",console,globalThis.location.origin)),t.close(),o.close()}),{once:!0}),t.start(),self.postMessage({[l]:{monoCmd:"preload",port:o}},[o])})(),await Pe.afterConfigLoaded.promise,function(){const e=Pe.config;e.assets||Be(!1,"config.assets must be defined");for(const t of e.assets)X(t),Q[t.behavior]&&z.push(t)}(),setTimeout((async()=>{try{await oe()}catch(e){Xe(1,e)}}),0);const e=dt(),t=await Promise.all(e);return await ut(t),We}():async function(){var e;await Re(We),re();const t=dt();(async function(){try{const e=ee("dotnetwasm");await se(e),e&&e.pendingDownloadInternal&&e.pendingDownloadInternal.response||Be(!1,"Can't load dotnet.native.wasm");const t=await e.pendingDownloadInternal.response,o=t.headers&&t.headers.get?t.headers.get("Content-Type"):void 0;let n;if("function"==typeof WebAssembly.compileStreaming&&"application/wasm"===o)n=await WebAssembly.compileStreaming(t);else{ke&&"application/wasm"!==o&&E('WebAssembly resource does not have the expected content type "application/wasm", so falling back to slower ArrayBuffer instantiation.');const e=await t.arrayBuffer();Pe.diagnosticTracing&&b("instantiate_wasm_module buffered"),n=Ie?await Promise.resolve(new WebAssembly.Module(e)):await WebAssembly.compile(e)}e.pendingDownloadInternal=null,e.pendingDownload=null,e.buffer=null,e.moduleExports=null,Pe.wasmCompilePromise.promise_control.resolve(n)}catch(e){Pe.wasmCompilePromise.promise_control.reject(e)}})(),setTimeout((async()=>{try{D(),await oe()}catch(e){Xe(1,e)}}),0);const o=await Promise.all(t);return await ut(o),await Ue.dotnetReady.promise,await we(null===(e=Pe.config.resources)||void 0===e?void 0:e.modulesAfterRuntimeReady),await be("onRuntimeReady",[Fe.api]),Le}()}function dt(){const e=ee("js-module-runtime"),t=ee("js-module-native");if(nt&&rt)return[nt,rt,it];"object"==typeof e.moduleExports?nt=e.moduleExports:(Pe.diagnosticTracing&&b(`Attempting to import '${e.resolvedUrl}' for ${e.name}`),nt=import(/*! webpackIgnore: true */e.resolvedUrl)),"object"==typeof t.moduleExports?rt=t.moduleExports:(Pe.diagnosticTracing&&b(`Attempting to import '${t.resolvedUrl}' for ${t.name}`),rt=import(/*! webpackIgnore: true */t.resolvedUrl));const o=Y("js-module-diagnostics");return o&&("object"==typeof o.moduleExports?it=o.moduleExports:(Pe.diagnosticTracing&&b(`Attempting to import '${o.resolvedUrl}' for ${o.name}`),it=import(/*! webpackIgnore: true */o.resolvedUrl))),[nt,rt,it]}async function ut(e){const{initializeExports:t,initializeReplacements:o,configureRuntimeStartup:n,configureEmscriptenStartup:r,configureWorkerStartup:i,setRuntimeGlobals:s,passEmscriptenInternals:a}=e[0],{default:l}=e[1],c=e[2];s(Fe),t(Fe),c&&c.setRuntimeGlobals(Fe),await n(We),Pe.runtimeModuleLoaded.promise_control.resolve(),l((e=>(Object.assign(We,{ready:e.ready,__dotnet_runtime:{initializeReplacements:o,configureEmscriptenStartup:r,configureWorkerStartup:i,passEmscriptenInternals:a}}),We))).catch((e=>{if(e.message&&e.message.toLowerCase().includes("out of memory"))throw new Error(".NET runtime has failed to start, because too much memory was requested. Please decrease the memory by adjusting EmccMaximumHeapSize. See also https://aka.ms/dotnet-wasm-features");throw e}))}const ft=new class{withModuleConfig(e){try{return Ee(We,e),this}catch(e){throw Xe(1,e),e}}withOnConfigLoaded(e){try{return Ee(We,{onConfigLoaded:e}),this}catch(e){throw Xe(1,e),e}}withConsoleForwarding(){try{return ve(ze,{forwardConsoleLogsToWS:!0}),this}catch(e){throw Xe(1,e),e}}withExitOnUnhandledError(){try{return ve(ze,{exitOnUnhandledError:!0}),Je(),this}catch(e){throw Xe(1,e),e}}withAsyncFlushOnExit(){try{return ve(ze,{asyncFlushOnExit:!0}),this}catch(e){throw Xe(1,e),e}}withExitCodeLogging(){try{return ve(ze,{logExitCode:!0}),this}catch(e){throw Xe(1,e),e}}withElementOnExit(){try{return ve(ze,{appendElementOnExit:!0}),this}catch(e){throw Xe(1,e),e}}withInteropCleanupOnExit(){try{return ve(ze,{interopCleanupOnExit:!0}),this}catch(e){throw Xe(1,e),e}}withDumpThreadsOnNonZeroExit(){try{return ve(ze,{dumpThreadsOnNonZeroExit:!0}),this}catch(e){throw Xe(1,e),e}}withWaitingForDebugger(e){try{return ve(ze,{waitForDebugger:e}),this}catch(e){throw Xe(1,e),e}}withInterpreterPgo(e,t){try{return ve(ze,{interpreterPgo:e,interpreterPgoSaveDelay:t}),ze.runtimeOptions?ze.runtimeOptions.push("--interp-pgo-recording"):ze.runtimeOptions=["--interp-pgo-recording"],this}catch(e){throw Xe(1,e),e}}withConfig(e){try{return ve(ze,e),this}catch(e){throw Xe(1,e),e}}withConfigSrc(e){try{return e&&"string"==typeof e||Be(!1,"must be file path or URL"),Ee(We,{configSrc:e}),this}catch(e){throw Xe(1,e),e}}withVirtualWorkingDirectory(e){try{return e&&"string"==typeof e||Be(!1,"must be directory path"),ve(ze,{virtualWorkingDirectory:e}),this}catch(e){throw Xe(1,e),e}}withEnvironmentVariable(e,t){try{const o={};return o[e]=t,ve(ze,{environmentVariables:o}),this}catch(e){throw Xe(1,e),e}}withEnvironmentVariables(e){try{return e&&"object"==typeof e||Be(!1,"must be dictionary object"),ve(ze,{environmentVariables:e}),this}catch(e){throw Xe(1,e),e}}withDiagnosticTracing(e){try{return"boolean"!=typeof e&&Be(!1,"must be boolean"),ve(ze,{diagnosticTracing:e}),this}catch(e){throw Xe(1,e),e}}withDebugging(e){try{return null!=e&&"number"==typeof e||Be(!1,"must be number"),ve(ze,{debugLevel:e}),this}catch(e){throw Xe(1,e),e}}withApplicationArguments(...e){try{return e&&Array.isArray(e)||Be(!1,"must be array of strings"),ve(ze,{applicationArguments:e}),this}catch(e){throw Xe(1,e),e}}withRuntimeOptions(e){try{return e&&Array.isArray(e)||Be(!1,"must be array of strings"),ze.runtimeOptions?ze.runtimeOptions.push(...e):ze.runtimeOptions=e,this}catch(e){throw Xe(1,e),e}}withMainAssembly(e){try{return ve(ze,{mainAssemblyName:e}),this}catch(e){throw Xe(1,e),e}}withApplicationArgumentsFromQuery(){try{if(!globalThis.window)throw new Error("Missing window to the query parameters from");if(void 0===globalThis.URLSearchParams)throw new Error("URLSearchParams is supported");const e=new URLSearchParams(globalThis.window.location.search).getAll("arg");return this.withApplicationArguments(...e)}catch(e){throw Xe(1,e),e}}withApplicationEnvironment(e){try{return ve(ze,{applicationEnvironment:e}),this}catch(e){throw Xe(1,e),e}}withApplicationCulture(e){try{return ve(ze,{applicationCulture:e}),this}catch(e){throw Xe(1,e),e}}withResourceLoader(e){try{return Pe.loadBootResource=e,this}catch(e){throw Xe(1,e),e}}async download(){try{await async function(){lt(We),await Re(We),re(),D(),oe(),await Pe.allDownloadsFinished.promise}()}catch(e){throw Xe(1,e),e}}async create(){try{return this.instance||(this.instance=await async function(){return await ct(We),Fe.api}()),this.instance}catch(e){throw Xe(1,e),e}}async run(){try{return We.config||Be(!1,"Null moduleConfig.config"),this.instance||await this.create(),this.instance.runMainAndExit()}catch(e){throw Xe(1,e),e}}},mt=Xe,gt=ct;Ie||"function"==typeof globalThis.URL||Be(!1,"This browser/engine doesn't support URL API. Please use a modern version. See also https://aka.ms/dotnet-wasm-features"),"function"!=typeof globalThis.BigInt64Array&&Be(!1,"This browser/engine doesn't support BigInt64Array API. Please use a modern version. See also https://aka.ms/dotnet-wasm-features"),ft.withConfig(/*json-start*/{
+const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("AGFzbQEAAAABBAFgAAADAgEAChABDgACaR9AAQMAAAsACxoL"),e=>e.codePointAt(0))),!0}catch(e){return!1}})(),o=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,15,1,13,0,65,1,253,15,65,2,253,15,253,128,2,11])),t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])),n=Symbol.for("wasm promise_control");function r(e,o){let t=null;const r=new Promise(function(n,r){t={isDone:!1,promise:null,resolve:o=>{t.isDone||(t.isDone=!0,n(o),e&&e())},reject:e=>{t.isDone||(t.isDone=!0,r(e),o&&o())}}});t.promise=r;const s=r;return s[n]=t,{promise:s,promise_control:t}}function s(e){return e[n]}function i(e){e&&function(e){return void 0!==e[n]}(e)||We(!1,"Promise is not controllable")}const a="__mono_message__",l=["debug","log","trace","warn","info","error"],c="MONO_WASM: ";let d,u,f,m,g,p;function h(e){m=e}function b(e){if(ke.diagnosticTracing){const o="function"==typeof e?e():e;console.debug(c+o)}}function w(e,...o){console.info(c+e,...o)}function y(e,...o){console.info(e,...o)}function v(e,...o){console.warn(c+e,...o)}function _(e,...o){if(o&&o.length>0&&o[0]&&"object"==typeof o[0]){if(o[0].silent)return;if(o[0].toString)return void console.error(c+e,o[0].toString())}console.error(c+e,...o)}function A(e,o,t){return function(...n){try{let r=n[0];if(void 0===r)r="undefined";else if(null===r)r="null";else if("function"==typeof r)r=r.toString();else if("string"!=typeof r)try{r=JSON.stringify(r)}catch(e){r=r.toString()}o(t?JSON.stringify({method:e,payload:r,arguments:n.slice(1)}):[e+r,...n.slice(1)])}catch(e){f.error(`proxyConsole failed: ${e}`)}}}function x(e,o,t){u=o,m=e,f={...o};const n=`${t}/console`.replace("https://","wss://").replace("http://","ws://");d=new WebSocket(n),d.addEventListener("error",E),d.addEventListener("close",j),function(){for(const e of l)u[e]=A(`console.${e}`,R,!0)}()}function T(e){let o=30;const t=()=>{d?0==d.bufferedAmount||0==o?(e&&y(e),function(){for(const e of l)u[e]=A(`console.${e}`,f.log,!1)}(),d.removeEventListener("error",E),d.removeEventListener("close",j),d.close(1e3,e),d=void 0):(o--,globalThis.setTimeout(t,100)):e&&f&&f.log(e)};t()}function R(e){d&&d.readyState===WebSocket.OPEN?d.send(e):f.log(e)}function E(e){f.error(`[${m}] proxy console websocket error: ${e}`,e)}function j(e){f.debug(`[${m}] proxy console websocket closed: ${e}`,e)}function D(){ke.preferredIcuAsset=C(ke.config);let e="invariant"==ke.config.globalizationMode;if(!e)if(ke.preferredIcuAsset)ke.diagnosticTracing&&b("ICU data archive(s) available, disabling invariant mode");else{if("custom"===ke.config.globalizationMode||"all"===ke.config.globalizationMode||"sharded"===ke.config.globalizationMode){const e="invariant globalization mode is inactive and no ICU data archives are available";throw _(`ERROR: ${e}`),new Error(e)}ke.diagnosticTracing&&b("ICU data archive(s) not available, using invariant globalization mode"),e=!0,ke.preferredIcuAsset=null}const o="DOTNET_SYSTEM_GLOBALIZATION_INVARIANT",t=ke.config.environmentVariables;if(void 0===t[o]&&e&&(t[o]="1"),void 0===t.TZ)try{const e=Intl.DateTimeFormat().resolvedOptions().timeZone||null;e&&(t.TZ=e)}catch(e){w("failed to detect timezone, will fallback to UTC")}}function C(e){var o;if((null===(o=e.resources)||void 0===o?void 0:o.icu)&&"invariant"!=e.globalizationMode){const o=e.applicationCulture||(Me?globalThis.navigator&&globalThis.navigator.languages&&globalThis.navigator.languages[0]:Intl.DateTimeFormat().resolvedOptions().locale);e.applicationCulture||(e.applicationCulture=o);const t=e.resources.icu;let n=null;if("custom"===e.globalizationMode){if(t.length>=1)return t[0].name}else o&&"all"!==e.globalizationMode?"sharded"===e.globalizationMode&&(n=function(e){const o=e.split("-")[0];return"en"===o||["fr","fr-FR","it","it-IT","de","de-DE","es","es-ES"].includes(e)?"icudt_EFIGS.dat":["zh","ko","ja"].includes(o)?"icudt_CJK.dat":"icudt_no_CJK.dat"}(o)):n="icudt.dat";if(n)for(let e=0;e<t.length;e++){const o=t[e];if(o.virtualPath===n)return o.name}}return e.globalizationMode="invariant",null}(new Date).valueOf();const M=class{constructor(e){this.url=e}toString(){return this.url}};async function S(e){if(Se&&"function"!=typeof globalThis.atob){const e="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";globalThis.atob=o=>{const t=String(o).replace(/=+$/,"");let n="";for(let o=0,r=0,s=0;s<t.length;s++){const i=e.indexOf(t.charAt(s));-1!==i&&(r=o%4?64*r+i:i,o++%4&&(n+=String.fromCharCode(255&r>>(-2*o&6))))}return n}}if(Ee){const e=await import(/*! webpackIgnore: true */"process"),o=14;if(e.versions.node.split(".")[0]<o)throw new Error(`NodeJS at '${e.execPath}' has too low version '${e.versions.node}', please use at least ${o}.`)}const o=/*! webpackIgnore: true */import.meta.url,t=o.indexOf("?");var n;if(t>0&&(ke.modulesUniqueQuery=o.substring(t)),ke.scriptUrl=o.replace(/\\/g,"/").replace(/[?#].*/,""),ke.scriptDirectory=(n=ke.scriptUrl).slice(0,n.lastIndexOf("/"))+"/",ke.locateFile=e=>"URL"in globalThis&&globalThis.URL!==M?new URL(e,ke.scriptDirectory).toString():I(e)?e:ke.scriptDirectory+e,ke.fetch_like=U,ke.out=console.log,ke.err=console.error,ke.onDownloadResourceProgress=e.onDownloadResourceProgress,Me&&globalThis.navigator){const e=globalThis.navigator,o=e.userAgentData&&e.userAgentData.brands;o&&o.length>0?ke.isChromium=o.some(e=>"Google Chrome"===e.brand||"Microsoft Edge"===e.brand||"Chromium"===e.brand):e.userAgent&&(ke.isChromium=e.userAgent.includes("Chrome"),ke.isFirefox=e.userAgent.includes("Firefox"))}void 0===globalThis.URL&&(globalThis.URL=M)}async function U(e,o){try{const t="function"==typeof globalThis.fetch;if(Ee){const n=e.startsWith("file://");if(!n&&t)return globalThis.fetch(e,o||{credentials:"same-origin"});g||(p=await import(/*! webpackIgnore: true */"url"),g=await import(/*! webpackIgnore: true */"fs")),n&&(e=p.fileURLToPath(e));const r=await g.promises.readFile(e);return{ok:!0,headers:{length:0,get:()=>null},url:e,arrayBuffer:()=>r,json:()=>JSON.parse(r),text:()=>{throw new Error("NotImplementedException")}}}if(t)return globalThis.fetch(e,o||{credentials:"same-origin"});if("function"==typeof read)return{ok:!0,url:e,headers:{length:0,get:()=>null},arrayBuffer:()=>new Uint8Array(read(e,"binary")),json:()=>JSON.parse(read(e,"utf8")),text:()=>read(e,"utf8")}}catch(o){return{ok:!1,url:e,status:500,headers:{length:0,get:()=>null},statusText:"ERR28: "+o,arrayBuffer:()=>{throw o},json:()=>{throw o},text:()=>{throw o}}}throw new Error("No fetch implementation available")}const P=/^[a-zA-Z][a-zA-Z\d+\-.]*?:\/\//,k=/[a-zA-Z]:[\\/]/;function I(e){return Ee||Se?e.startsWith("/")||e.startsWith("\\")||-1!==e.indexOf("///")||k.test(e):P.test(e)}let O,$=0;const L=[],N=[],z=new Map,F={"js-module-runtime":!0,"js-module-dotnet":!0,"js-module-native":!0,"js-module-diagnostics":!0},W={...F,"js-module-library-initializer":!0},V={...F,dotnetwasm:!0,heap:!0,manifest:!0},B={...W,manifest:!0},J={...W,dotnetwasm:!0},H={dotnetwasm:!0,symbols:!0},Q={...W,dotnetwasm:!0,symbols:!0},q={symbols:!0};function G(e){return!("icu"==e.behavior&&e.name!=ke.preferredIcuAsset)}function Z(e,o,t){null!=o||(o=[]),We(1==o.length,`Expect to have one ${t} asset in resources`);const n=o[0];return n.behavior=t,K(n),e.push(n),n}function K(e){V[e.behavior]&&z.set(e.behavior,e)}function X(e){We(V[e],`Unknown single asset behavior ${e}`);const o=z.get(e);if(o&&!o.resolvedUrl)if(o.resolvedUrl=ke.locateFile(o.name),F[o.behavior]){const e=me(o);e?("string"!=typeof e&&We(!1,"loadBootResource response for 'dotnetjs' type should be a URL string"),o.resolvedUrl=e):o.resolvedUrl=le(o.resolvedUrl,o.behavior)}else if("dotnetwasm"!==o.behavior)throw new Error(`Unknown single asset behavior ${e}`);return o}function Y(e){const o=X(e);return We(o,`Single asset for ${e} not found`),o}let ee=!1;async function oe(){if(!ee){ee=!0,ke.diagnosticTracing&&b("mono_download_assets");try{const e=[],o=[],t=(e,o)=>{!Q[e.behavior]&&G(e)&&ke.expected_instantiated_assets_count++,!J[e.behavior]&&G(e)&&(ke.expected_downloaded_assets_count++,o.push(se(e)))};for(const o of L)t(o,e);for(const e of N)t(e,o);ke.allDownloadsQueued.promise_control.resolve(),Promise.all([...e,...o]).then(()=>{ke.allDownloadsFinished.promise_control.resolve()}).catch(e=>{throw ke.err("Error in mono_download_assets: "+e),Xe(1,e),e}),await ke.runtimeModuleLoaded.promise;const n=async e=>{const o=await e;if(H[o.behavior])return"symbols"===o.behavior&&(await Pe.instantiate_symbols_asset(o),ge(o)),void++ke.actual_downloaded_assets_count;if(o.buffer){if(!Q[o.behavior]){o.buffer&&"object"==typeof o.buffer||We(!1,"asset buffer must be array-like or buffer-like or promise of these"),"string"!=typeof o.resolvedUrl&&We(!1,"resolvedUrl must be string");const e=o.resolvedUrl,t=await o.buffer,n=new Uint8Array(t);ge(o),await Pe.beforeOnRuntimeInitialized.promise,await Pe.afterInstantiateWasm.promise,Pe.instantiate_asset(o,e,n)}}else o.isOptional||We(!1,"Expected asset to have the downloaded buffer"),!J[o.behavior]&&G(o)&&ke.expected_downloaded_assets_count--,!Q[o.behavior]&&G(o)&&ke.expected_instantiated_assets_count--},r=[],s=[];for(const o of e)r.push(n(o));for(const e of o)s.push(n(e));Promise.all(r).then(()=>{Ce||Pe.coreAssetsInMemory.promise_control.resolve()}).catch(e=>{throw ke.err("Error in mono_download_assets: "+e),Xe(1,e),e}),Promise.all(s).then(async()=>{Ce||(await Pe.coreAssetsInMemory.promise,Pe.allAssetsInMemory.promise_control.resolve())}).catch(e=>{throw ke.err("Error in mono_download_assets: "+e),Xe(1,e),e})}catch(e){throw ke.err("Error in mono_download_assets: "+e),e}}}let te=!1;function ne(){if(te)return;te=!0;const e=ke.config,o=[];if(e.assets)for(const o of e.assets)"object"!=typeof o&&We(!1,`asset must be object, it was ${typeof o} : ${o}`),"string"!=typeof o.behavior&&We(!1,"asset behavior must be known string"),"string"!=typeof o.name&&We(!1,"asset name must be string"),o.resolvedUrl&&"string"!=typeof o.resolvedUrl&&We(!1,"asset resolvedUrl could be string"),o.hash&&"string"!=typeof o.hash&&We(!1,"asset resolvedUrl could be string"),o.pendingDownload&&"object"!=typeof o.pendingDownload&&We(!1,"asset pendingDownload could be object"),o.isCore?L.push(o):N.push(o),K(o);else if(e.resources){const t=e.resources;t.wasmNative||We(!1,"resources.wasmNative must be defined"),t.jsModuleNative||We(!1,"resources.jsModuleNative must be defined"),t.jsModuleRuntime||We(!1,"resources.jsModuleRuntime must be defined"),Z(N,t.wasmNative,"dotnetwasm"),Z(o,t.jsModuleNative,"js-module-native"),Z(o,t.jsModuleRuntime,"js-module-runtime"),t.jsModuleDiagnostics&&Z(o,t.jsModuleDiagnostics,"js-module-diagnostics");const n=(e,o,t)=>{const n=e;n.behavior=o,t?(n.isCore=!0,L.push(n)):N.push(n)};if(t.coreAssembly)for(let e=0;e<t.coreAssembly.length;e++)n(t.coreAssembly[e],"assembly",!0);if(t.assembly)for(let e=0;e<t.assembly.length;e++)n(t.assembly[e],"assembly",!t.coreAssembly);if(0!=e.debugLevel&&ke.isDebuggingSupported()){if(t.corePdb)for(let e=0;e<t.corePdb.length;e++)n(t.corePdb[e],"pdb",!0);if(t.pdb)for(let e=0;e<t.pdb.length;e++)n(t.pdb[e],"pdb",!t.corePdb)}if(e.loadAllSatelliteResources&&t.satelliteResources)for(const e in t.satelliteResources)for(let o=0;o<t.satelliteResources[e].length;o++){const r=t.satelliteResources[e][o];r.culture=e,n(r,"resource",!t.coreAssembly)}if(t.coreVfs)for(let e=0;e<t.coreVfs.length;e++)n(t.coreVfs[e],"vfs",!0);if(t.vfs)for(let e=0;e<t.vfs.length;e++)n(t.vfs[e],"vfs",!t.coreVfs);const r=C(e);if(r&&t.icu)for(let e=0;e<t.icu.length;e++){const o=t.icu[e];o.name===r&&n(o,"icu",!1)}if(t.wasmSymbols)for(let e=0;e<t.wasmSymbols.length;e++)n(t.wasmSymbols[e],"symbols",!1)}if(e.appsettings)for(let o=0;o<e.appsettings.length;o++){const t=e.appsettings[o],n=pe(t);"appsettings.json"!==n&&n!==`appsettings.${e.applicationEnvironment}.json`||N.push({name:t,behavior:"vfs",cache:"no-cache",useCredentials:!0})}e.assets=[...L,...N,...o]}async function re(e){const o=await se(e);return await o.pendingDownloadInternal.response,o.buffer}async function se(e){try{return await ie(e)}catch(o){if(!ke.enableDownloadRetry)throw o;if(Se||Ee)throw o;if(e.pendingDownload&&e.pendingDownloadInternal==e.pendingDownload)throw o;if(e.resolvedUrl&&-1!=e.resolvedUrl.indexOf("file://"))throw o;if(o&&404==o.status)throw o;e.pendingDownloadInternal=void 0,await ke.allDownloadsQueued.promise;try{return ke.diagnosticTracing&&b(`Retrying download '${e.name}'`),await ie(e)}catch(o){return e.pendingDownloadInternal=void 0,await new Promise(e=>globalThis.setTimeout(e,100)),ke.diagnosticTracing&&b(`Retrying download (2) '${e.name}' after delay`),await ie(e)}}}async function ie(e){for(;O;)await O.promise;try{++$,$==ke.maxParallelDownloads&&(ke.diagnosticTracing&&b("Throttling further parallel downloads"),O=r());const o=await async function(e){if(e.pendingDownload&&(e.pendingDownloadInternal=e.pendingDownload),e.pendingDownloadInternal&&e.pendingDownloadInternal.response)return e.pendingDownloadInternal.response;if(e.buffer){const o=await e.buffer;return e.resolvedUrl||(e.resolvedUrl="undefined://"+e.name),e.pendingDownloadInternal={url:e.resolvedUrl,name:e.name,response:Promise.resolve({ok:!0,arrayBuffer:()=>o,json:()=>JSON.parse(new TextDecoder("utf-8").decode(o)),text:()=>new TextDecoder("utf-8").decode(o),headers:{get:()=>{}}})},e.pendingDownloadInternal.response}const o=e.loadRemote&&ke.config.remoteSources?ke.config.remoteSources:[""];let t;for(let n of o){n=n.trim(),"./"===n&&(n="");const o=ae(e,n);e.name===o?ke.diagnosticTracing&&b(`Attempting to download '${o}'`):ke.diagnosticTracing&&b(`Attempting to download '${o}' for ${e.name}`);try{e.resolvedUrl=o;const n=ue(e);if(e.pendingDownloadInternal=n,t=await n.response,!t||!t.ok)continue;return t}catch(e){t||(t={ok:!1,url:o,status:0,statusText:""+e});continue}}const n=e.isOptional||e.name.match(/\.pdb$/)&&ke.config.ignorePdbLoadErrors;if(t||We(!1,`Response undefined ${e.name}`),!n){const o=new Error(`download '${t.url}' for ${e.name} failed ${t.status} ${t.statusText}`);throw o.status=t.status,o}w(`optional download '${t.url}' for ${e.name} failed ${t.status} ${t.statusText}`)}(e);return o?(H[e.behavior]||(e.buffer=await o.arrayBuffer(),++ke.actual_downloaded_assets_count),e):e}finally{if(--$,O&&$==ke.maxParallelDownloads-1){ke.diagnosticTracing&&b("Resuming more parallel downloads");const e=O;O=void 0,e.promise_control.resolve()}}}function ae(e,o){let t;return null==o&&We(!1,`sourcePrefix must be provided for ${e.name}`),e.resolvedUrl?t=e.resolvedUrl:(t=""===o?"assembly"===e.behavior||"pdb"===e.behavior?e.name:"resource"===e.behavior&&e.culture&&""!==e.culture?`${e.culture}/${e.name}`:e.name:o+e.name,t=le(ke.locateFile(t),e.behavior)),t&&"string"==typeof t||We(!1,"attemptUrl need to be path or url string"),t}function le(e,o){return ke.modulesUniqueQuery&&B[o]&&(e+=ke.modulesUniqueQuery),e}let ce=0;const de=new Set;function ue(e){try{e.resolvedUrl||We(!1,"Request's resolvedUrl must be set");const o=function(e){let o=e.resolvedUrl;if(ke.loadBootResource){const t=me(e);if(t instanceof Promise)return t;"string"==typeof t&&(o=t)}const t={};return e.cache?t.cache=e.cache:ke.config.disableNoCacheFetch||(t.cache="no-cache"),e.useCredentials?t.credentials="include":!ke.config.disableIntegrityCheck&&e.hash&&(t.integrity=e.hash),ke.fetch_like(o,t)}(e),t={name:e.name,url:e.resolvedUrl,response:o};return de.add(e.name),t.response.then(()=>{"assembly"==e.behavior&&ke.loadedAssemblies.push(e.name),ce++,ke.onDownloadResourceProgress&&ke.onDownloadResourceProgress(ce,de.size)}),t}catch(o){const t={ok:!1,url:e.resolvedUrl,status:500,statusText:"ERR29: "+o,arrayBuffer:()=>{throw o},json:()=>{throw o}};return{name:e.name,url:e.resolvedUrl,response:Promise.resolve(t)}}}const fe={resource:"assembly",assembly:"assembly",pdb:"pdb",icu:"globalization",vfs:"configuration",manifest:"manifest",dotnetwasm:"dotnetwasm","js-module-dotnet":"dotnetjs","js-module-native":"dotnetjs","js-module-runtime":"dotnetjs"};function me(e){var o;if(ke.loadBootResource){const t=null!==(o=e.hash)&&void 0!==o?o:"",n=e.resolvedUrl,r=fe[e.behavior];if(r){const o=ke.loadBootResource(r,e.name,n,t,e.behavior);return"string"==typeof o?function(e){return"string"!=typeof e&&We(!1,"url must be a string"),!I(e)&&0!==e.indexOf("./")&&0!==e.indexOf("../")&&globalThis.URL&&globalThis.document&&globalThis.document.baseURI&&(e=new URL(e,globalThis.document.baseURI).toString()),e}(o):o}}}function ge(e){e.pendingDownloadInternal=null,e.pendingDownload=null,e.buffer=null,e.moduleExports=null}function pe(e){let o=e.lastIndexOf("/");return o>=0&&o++,e.substring(o)}async function he(e){e&&await Promise.all((null!=e?e:[]).map(e=>async function(e){try{const o=e.name;if(!e.moduleExports){const t=le(ke.locateFile(o),"js-module-library-initializer");ke.diagnosticTracing&&b(`Attempting to import '${t}' for ${e}`),e.moduleExports=await import(/*! webpackIgnore: true */t)}ke.libraryInitializers.push({scriptName:o,exports:e.moduleExports})}catch(o){v(`Failed to import library initializer '${e}': ${o}`)}}(e)))}async function be(e,o){if(!ke.libraryInitializers)return;const t=[];for(let n=0;n<ke.libraryInitializers.length;n++){const r=ke.libraryInitializers[n];r.exports[e]&&t.push(we(r.scriptName,e,()=>r.exports[e](...o)))}await Promise.all(t)}async function we(e,o,t){try{await t()}catch(t){throw v(`Failed to invoke '${o}' on library initializer '${e}': ${t}`),Xe(1,t),t}}function ye(e,o){if(e===o)return e;const t={...o};return void 0!==t.assets&&t.assets!==e.assets&&(t.assets=[...e.assets||[],...t.assets||[]]),void 0!==t.resources&&(t.resources=_e(e.resources||{assembly:[],jsModuleNative:[],jsModuleRuntime:[],wasmNative:[]},t.resources)),void 0!==t.environmentVariables&&(t.environmentVariables={...e.environmentVariables||{},...t.environmentVariables||{}}),void 0!==t.runtimeOptions&&t.runtimeOptions!==e.runtimeOptions&&(t.runtimeOptions=[...e.runtimeOptions||[],...t.runtimeOptions||[]]),Object.assign(e,t)}function ve(e,o){if(e===o)return e;const t={...o};return t.config&&(e.config||(e.config={}),t.config=ye(e.config,t.config)),Object.assign(e,t)}function _e(e,o){if(e===o)return e;const t={...o};return void 0!==t.coreAssembly&&(t.coreAssembly=[...e.coreAssembly||[],...t.coreAssembly||[]]),void 0!==t.assembly&&(t.assembly=[...e.assembly||[],...t.assembly||[]]),void 0!==t.lazyAssembly&&(t.lazyAssembly=[...e.lazyAssembly||[],...t.lazyAssembly||[]]),void 0!==t.corePdb&&(t.corePdb=[...e.corePdb||[],...t.corePdb||[]]),void 0!==t.pdb&&(t.pdb=[...e.pdb||[],...t.pdb||[]]),void 0!==t.jsModuleNative&&(t.jsModuleNative=[...e.jsModuleNative||[],...t.jsModuleNative||[]]),void 0!==t.jsModuleDiagnostics&&(t.jsModuleDiagnostics=[...e.jsModuleDiagnostics||[],...t.jsModuleDiagnostics||[]]),void 0!==t.jsModuleRuntime&&(t.jsModuleRuntime=[...e.jsModuleRuntime||[],...t.jsModuleRuntime||[]]),void 0!==t.wasmSymbols&&(t.wasmSymbols=[...e.wasmSymbols||[],...t.wasmSymbols||[]]),void 0!==t.wasmNative&&(t.wasmNative=[...e.wasmNative||[],...t.wasmNative||[]]),void 0!==t.icu&&(t.icu=[...e.icu||[],...t.icu||[]]),void 0!==t.satelliteResources&&(t.satelliteResources=function(e,o){if(e===o)return e;for(const t in o)e[t]=[...e[t]||[],...o[t]||[]];return e}(e.satelliteResources||{},t.satelliteResources||{})),void 0!==t.modulesAfterConfigLoaded&&(t.modulesAfterConfigLoaded=[...e.modulesAfterConfigLoaded||[],...t.modulesAfterConfigLoaded||[]]),void 0!==t.modulesAfterRuntimeReady&&(t.modulesAfterRuntimeReady=[...e.modulesAfterRuntimeReady||[],...t.modulesAfterRuntimeReady||[]]),void 0!==t.extensions&&(t.extensions={...e.extensions||{},...t.extensions||{}}),void 0!==t.vfs&&(t.vfs=[...e.vfs||[],...t.vfs||[]]),Object.assign(e,t)}function Ae(){const e=ke.config;if(e.environmentVariables=e.environmentVariables||{},e.runtimeOptions=e.runtimeOptions||[],e.resources=e.resources||{assembly:[],jsModuleNative:[],jsModuleRuntime:[],wasmNative:[],vfs:[],satelliteResources:{}},e.assets){ke.diagnosticTracing&&b("config.assets is deprecated, use config.resources instead");for(const o of e.assets){const t={};switch(o.behavior){case"assembly":t.assembly=[o];break;case"pdb":t.pdb=[o];break;case"resource":t.satelliteResources={},t.satelliteResources[o.culture]=[o];break;case"icu":t.icu=[o];break;case"symbols":t.wasmSymbols=[o];break;case"vfs":t.vfs=[o];break;case"dotnetwasm":t.wasmNative=[o];break;case"js-module-runtime":t.jsModuleRuntime=[o];break;case"js-module-native":t.jsModuleNative=[o];break;case"js-module-diagnostics":t.jsModuleDiagnostics=[o];break;case"js-module-dotnet":break;default:throw new Error(`Unexpected behavior ${o.behavior} of asset ${o.name}`)}_e(e.resources,t)}}e.debugLevel,void 0===e.virtualWorkingDirectory&&(e.virtualWorkingDirectory=Ue),e.applicationEnvironment||(e.applicationEnvironment="Production"),e.applicationCulture&&(e.environmentVariables.LANG=`${e.applicationCulture}.UTF-8`),Pe.diagnosticTracing=ke.diagnosticTracing=!!e.diagnosticTracing,Pe.waitForDebugger=e.waitForDebugger,ke.maxParallelDownloads=e.maxParallelDownloads||ke.maxParallelDownloads,ke.enableDownloadRetry=void 0!==e.enableDownloadRetry?e.enableDownloadRetry:ke.enableDownloadRetry}let xe=!1;async function Te(e){var o;if(xe)await ke.afterConfigLoaded.promise;else try{if(xe=!0,Ae(),await he(null===(o=ke.config.resources)||void 0===o?void 0:o.modulesAfterConfigLoaded),await be("onRuntimeConfigLoaded",[ke.config]),e.onConfigLoaded)try{await e.onConfigLoaded(ke.config,Oe),Ae()}catch(e){throw _("onConfigLoaded() failed",e),e}Ae(),ke.afterConfigLoaded.promise_control.resolve(ke.config)}catch(o){const t=`Failed to initialize config ${o} ${null==o?void 0:o.stack}`;throw ke.config=e.config=Object.assign(ke.config,{message:t,error:o,isError:!0}),Xe(1,new Error(t)),o}}function Re(){return!!globalThis.navigator&&(ke.isChromium||ke.isFirefox)}"function"==typeof importScripts&&(globalThis.dotnetSidecar=!0);const Ee="object"==typeof process&&"object"==typeof process.versions&&"string"==typeof process.versions.node,je="function"==typeof importScripts,De=je&&"undefined"!=typeof dotnetSidecar,Ce=je&&!De,Me="object"==typeof window||je&&!Ee,Se=!Me&&!Ee,Ue="/";let Pe={},ke={},Ie={},Oe={},$e={},Le=!1;const Ne={},ze={config:Ne},Fe={mono:{},binding:{},internal:$e,module:ze,loaderHelpers:ke,runtimeHelpers:Pe,diagnosticHelpers:Ie,api:Oe};function We(e,o){if(e)return;const t="Assert failed: "+("function"==typeof o?o():o),n=new Error(t);_(t,n),Pe.nativeAbort(n)}function Ve(){return void 0!==ke.exitCode}function Be(){return Pe.runtimeReady&&!Ve()}function Je(){Ve()&&We(!1,`.NET runtime already exited with ${ke.exitCode} ${ke.exitReason}. You can use dotnet.runMain() which doesn't exit the runtime.`),Pe.runtimeReady||We(!1,".NET runtime didn't start yet. Please call dotnet.create() first.")}function He(){Me&&(globalThis.addEventListener("unhandledrejection",eo),globalThis.addEventListener("error",oo))}let Qe,qe;function Ge(){Qe=ze.onAbort,qe=ze.onExit,ze.onAbort=Ke,ze.onExit=Ze}function Ze(e){qe&&qe(e),Xe(e,ke.exitReason)}function Ke(e){Qe&&Qe(e||ke.exitReason),Xe(1,e||ke.exitReason)}function Xe(e,o){var t;const n=o&&"object"==typeof o;e=n&&"number"==typeof o.status?o.status:void 0===e?-1:e;const r=n&&"string"==typeof o.message?o.message:""+o;(o=n?o:Pe.ExitStatus?function(e,o){const t=new Pe.ExitStatus(e);return t.message=o,t.toString=()=>o,t}(e,r):new Error("Exit with code "+e+" "+r)).status=e,o.message||(o.message=r);const s=""+(o.stack||(new Error).stack);try{Object.defineProperty(o,"stack",{get:()=>s})}catch(e){}const i=!!o.silent;if(o.silent=!0,Ve())ke.diagnosticTracing&&b("mono_exit called after exit");else{try{ze.onAbort==Ke&&(ze.onAbort=Qe),ze.onExit==Ze&&(ze.onExit=qe),Me&&(globalThis.removeEventListener("unhandledrejection",eo),globalThis.removeEventListener("error",oo)),Pe.runtimeReady?(Pe.jiterpreter_dump_stats&&Pe.jiterpreter_dump_stats(!1),0===e&&(null===(t=ke.config)||void 0===t?void 0:t.interopCleanupOnExit)&&Pe.forceDisposeProxies(!0,!0)):(ke.diagnosticTracing&&b(`abort_startup, reason: ${o}`),function(e){ke.allDownloadsQueued.promise_control.reject(e),ke.allDownloadsFinished.promise_control.reject(e),ke.afterConfigLoaded.promise_control.reject(e),ke.wasmCompilePromise.promise_control.reject(e),ke.runtimeModuleLoaded.promise_control.reject(e),Pe.dotnetReady&&(Pe.dotnetReady.promise_control.reject(e),Pe.afterInstantiateWasm.promise_control.reject(e),Pe.afterPreRun.promise_control.reject(e),Pe.beforeOnRuntimeInitialized.promise_control.reject(e),Pe.afterOnRuntimeInitialized.promise_control.reject(e),Pe.afterPostRun.promise_control.reject(e))}(o))}catch(e){v("mono_exit A failed",e)}try{i||(function(e,o){if(0!==e&&o){const e=Pe.ExitStatus&&o instanceof Pe.ExitStatus?b:_;"string"==typeof o?e(o):(void 0===o.stack&&(o.stack=(new Error).stack+""),o.message?e(Pe.stringify_as_error_with_stack?Pe.stringify_as_error_with_stack(o.message+"\n"+o.stack):o.message+"\n"+o.stack):e(JSON.stringify(o)))}!Ce&&ke.config&&(ke.config.logExitCode?ke.config.forwardConsole?T("WASM EXIT "+e):y("WASM EXIT "+e):ke.config.forwardConsole&&T())}(e,o),function(e){if(Me&&!Ce&&ke.config&&ke.config.appendElementOnExit&&document){const o=document.createElement("label");o.id="tests_done",0!==e&&(o.style.background="red"),o.innerHTML=""+e,document.body.appendChild(o)}}(e))}catch(e){v("mono_exit B failed",e)}ke.exitCode=e,ke.exitReason||(ke.exitReason=o),!Ce&&Pe.runtimeReady&&ze.runtimeKeepalivePop()}if(ke.config&&ke.config.asyncFlushOnExit&&0===e)throw(async()=>{try{await async function(){if(Ee)try{const e=await import(/*! webpackIgnore: true */"process"),o=e=>new Promise((o,t)=>{e.on("error",t),e.end("","utf8",o)}),t=o(e.stderr),n=o(e.stdout);let r;const s=new Promise(e=>{r=setTimeout(()=>e("timeout"),1e3)});await Promise.race([Promise.all([n,t]),s]),clearTimeout(r)}catch(e){_(`flushing std* streams failed: ${e}`)}}()}finally{Ye(e,o)}})(),o;Ye(e,o)}function Ye(e,o){if(Pe.runtimeReady&&Pe.nativeExit)try{Pe.nativeExit(e)}catch(e){!Pe.ExitStatus||e instanceof Pe.ExitStatus||v("set_exit_code_and_quit_now failed: "+e.toString())}if(0!==e||!Me)throw Ee?process.exit(e):Pe.quit&&Pe.quit(e,o),o}function eo(e){to(e,e.reason,"rejection")}function oo(e){to(e,e.error,"error")}function to(e,o,t){e.preventDefault();try{o||(o=new Error("Unhandled "+t)),void 0===o.stack&&(o.stack=(new Error).stack),o.stack=o.stack+"",o.silent||(_("Unhandled error:",o),Xe(1,o))}catch(e){}}!function(n){if(Le)throw new Error("Loader module already loaded");Le=!0,Pe=n.runtimeHelpers,ke=n.loaderHelpers,Ie=n.diagnosticHelpers,Oe=n.api,$e=n.internal,Object.assign(Oe,{INTERNAL:$e,invokeLibraryInitializers:be}),Object.assign(n.module,{config:ye(Ne,{environmentVariables:{}})});const a={mono_wasm_bindings_is_ready:!1,config:n.module.config,diagnosticTracing:!1,nativeAbort:e=>{throw e||new Error("abort")},nativeExit:e=>{throw new Error("exit:"+e)}},l={gitHash:"297acf930fb0f5c07fd4e51d78e521b4ad2e5d1f",config:n.module.config,diagnosticTracing:!1,maxParallelDownloads:16,enableDownloadRetry:!0,_loaded_files:[],loadedFiles:[],loadedAssemblies:[],libraryInitializers:[],workerNextNumber:1,actual_downloaded_assets_count:0,actual_instantiated_assets_count:0,expected_downloaded_assets_count:0,expected_instantiated_assets_count:0,afterConfigLoaded:r(),allDownloadsQueued:r(),allDownloadsFinished:r(),wasmCompilePromise:r(),runtimeModuleLoaded:r(),loadingWorkers:r(),is_exited:Ve,is_runtime_running:Be,assert_runtime_running:Je,mono_exit:Xe,createPromiseController:r,getPromiseController:s,assertIsControllablePromise:i,mono_download_assets:oe,resolve_single_asset_path:Y,setup_proxy_console:x,set_thread_prefix:h,installUnhandledErrorHandler:He,retrieve_asset_download:re,invokeLibraryInitializers:be,isDebuggingSupported:Re,exceptionsFinal:e,simd:t,relaxedSimd:o};Object.assign(Pe,a),Object.assign(ke,l)}(Fe);let no,ro,so,io=!1,ao=!1;async function lo(e){if(!ao){if(ao=!0,Me&&ke.config.forwardConsole&&void 0!==globalThis.WebSocket&&x("main",globalThis.console,globalThis.location.origin),ze||We(!1,"Null moduleConfig"),ke.config||We(!1,"Null moduleConfig.config"),"function"==typeof e){const o=e(Fe.api);if(o.ready)throw new Error("Module.ready couldn't be redefined.");Object.assign(ze,o),ve(ze,o)}else{if("object"!=typeof e)throw new Error("Can't use moduleFactory callback of createDotnetRuntime function.");ve(ze,e)}await S(ze)}}async function co(e){return await lo(e),ke.config.exitOnUnhandledError&&He(),Ge(),async function(){var e;await Te(ze),ne();const o=uo();(async function(){try{const e=Y("dotnetwasm");await se(e),e&&e.pendingDownloadInternal&&e.pendingDownloadInternal.response||We(!1,"Can't load dotnet.native.wasm");const o=await e.pendingDownloadInternal.response,t=o.headers&&o.headers.get?o.headers.get("Content-Type"):void 0;let n;if("function"==typeof WebAssembly.compileStreaming&&"application/wasm"===t)n=await WebAssembly.compileStreaming(o);else{Me&&"application/wasm"!==t&&v('WebAssembly resource does not have the expected content type "application/wasm", so falling back to slower ArrayBuffer instantiation.');const e=await o.arrayBuffer();ke.diagnosticTracing&&b("instantiate_wasm_module buffered"),n=Se?await Promise.resolve(new WebAssembly.Module(e)):await WebAssembly.compile(e)}e.pendingDownloadInternal=null,e.pendingDownload=null,e.buffer=null,e.moduleExports=null,ke.wasmCompilePromise.promise_control.resolve(n)}catch(e){ke.wasmCompilePromise.promise_control.reject(e)}})(),setTimeout(async()=>{try{D(),await oe()}catch(e){Xe(1,e)}},0);const t=await Promise.all(o);return await fo(t),await Pe.dotnetReady.promise,await he(null===(e=ke.config.resources)||void 0===e?void 0:e.modulesAfterRuntimeReady),await be("onRuntimeReady",[Fe.api]),Oe}()}function uo(){const e=Y("js-module-runtime"),o=Y("js-module-native");if(no&&ro)return[no,ro,so];"object"==typeof e.moduleExports?no=e.moduleExports:(ke.diagnosticTracing&&b(`Attempting to import '${e.resolvedUrl}' for ${e.name}`),no=import(/*! webpackIgnore: true */e.resolvedUrl)),"object"==typeof o.moduleExports?ro=o.moduleExports:(ke.diagnosticTracing&&b(`Attempting to import '${o.resolvedUrl}' for ${o.name}`),ro=import(/*! webpackIgnore: true */o.resolvedUrl));const t=X("js-module-diagnostics");return t&&("object"==typeof t.moduleExports?so=t.moduleExports:(ke.diagnosticTracing&&b(`Attempting to import '${t.resolvedUrl}' for ${t.name}`),so=import(/*! webpackIgnore: true */t.resolvedUrl))),[no,ro,so]}async function fo(e){const{initializeExports:o,initializeReplacements:t,configureRuntimeStartup:n,configureEmscriptenStartup:r,configureWorkerStartup:s,setRuntimeGlobals:i,passEmscriptenInternals:a}=e[0],{default:l}=e[1],c=e[2];i(Fe),o(Fe),c&&c.setRuntimeGlobals(Fe),await n(ze),ke.runtimeModuleLoaded.promise_control.resolve(),l(()=>(Object.assign(ze,{__dotnet_runtime:{initializeReplacements:t,configureEmscriptenStartup:r,configureWorkerStartup:s,passEmscriptenInternals:a}}),ze)).catch(e=>{if(e.message&&e.message.toLowerCase().includes("out of memory"))throw new Error(".NET runtime has failed to start, because too much memory was requested. Please decrease the memory by adjusting EmccMaximumHeapSize.");throw e})}Ce&&async function(){(function(){const e=new MessageChannel,o=e.port1,t=e.port2;o.addEventListener("message",e=>{!function(e){const o=JSON.parse(e.config),t=JSON.parse(e.monoThreadInfo);ze.config=o,ze.wasmModule=e.wasmModule,ze.wasmMemory=e.wasmMemory,ze.handlers=e.handlers,io?ke.diagnosticTracing&&b("mono config already received"):(ye(ke.config,o),Pe.monoThreadInfo=t,Ae(),ke.diagnosticTracing&&b("mono config received"),io=!0,ke.afterConfigLoaded.promise_control.resolve(ke.config),Me&&o.forwardConsole&&void 0!==globalThis.WebSocket&&ke.setup_proxy_console("worker-idle",console,globalThis.location.origin))}(e.data),o.close(),t.close()},{once:!0}),o.start(),self.postMessage({[a]:{monoCmd:"preload",port:t}},[t])})(),await ke.afterConfigLoaded.promise,function(){const e=ke.config;e.assets||We(!1,"config.assets must be defined");for(const o of e.assets)K(o),q[o.behavior]&&N.push(o)}();const e=uo(),o=await Promise.all(e);return globalThis.name="em-pthread",await fo(o),ke.config.exitOnUnhandledError&&He(),Ge(),Me&&ke.config.forwardConsole&&void 0!==globalThis.WebSocket&&x("main",globalThis.console,globalThis.location.origin),await S(ze),await oe(),self.dispatchEvent(new MessageEvent("message",{data:{cmd:1,handlers:ze.handlers,wasmMemory:ze.wasmMemory,wasmModule:ze.wasmModule}})),ze}().catch(e=>Xe(1,e));const mo=new class{withModuleConfig(e){try{return ve(ze,e),this}catch(e){throw Xe(1,e),e}}withInterpreterPgo(e,o){try{return ye(Ne,{interpreterPgo:e,interpreterPgoSaveDelay:o}),Ne.runtimeOptions?Ne.runtimeOptions.push("--interp-pgo-recording"):Ne.runtimeOptions=["--interp-pgo-recording"],this}catch(e){throw Xe(1,e),e}}withConfig(e){try{return ye(Ne,e),this}catch(e){throw Xe(1,e),e}}withConfigSrc(e){return this}withVirtualWorkingDirectory(e){try{return e&&"string"==typeof e||We(!1,"must be directory path"),ye(Ne,{virtualWorkingDirectory:e}),this}catch(e){throw Xe(1,e),e}}withEnvironmentVariable(e,o){try{const t={};return t[e]=o,ye(Ne,{environmentVariables:t}),this}catch(e){throw Xe(1,e),e}}withEnvironmentVariables(e){try{return e&&"object"==typeof e||We(!1,"must be dictionary object"),ye(Ne,{environmentVariables:e}),this}catch(e){throw Xe(1,e),e}}withDiagnosticTracing(e){try{return"boolean"!=typeof e&&We(!1,"must be boolean"),ye(Ne,{diagnosticTracing:e}),this}catch(e){throw Xe(1,e),e}}withDebugging(e){try{return null!=e&&"number"==typeof e||We(!1,"must be number"),ye(Ne,{debugLevel:e}),this}catch(e){throw Xe(1,e),e}}withApplicationArguments(...e){try{return e&&Array.isArray(e)||We(!1,"must be array of strings"),ye(Ne,{applicationArguments:e}),this}catch(e){throw Xe(1,e),e}}withRuntimeOptions(e){try{return e&&Array.isArray(e)||We(!1,"must be array of strings"),Ne.runtimeOptions?Ne.runtimeOptions.push(...e):Ne.runtimeOptions=e,this}catch(e){throw Xe(1,e),e}}withMainAssembly(e){try{return ye(Ne,{mainAssemblyName:e}),this}catch(e){throw Xe(1,e),e}}withApplicationArgumentsFromQuery(){try{if(!globalThis.window)throw new Error("Missing window to the query parameters from");if(void 0===globalThis.URLSearchParams)throw new Error("URLSearchParams is supported");const e=new URLSearchParams(globalThis.window.location.search).getAll("arg");return this.withApplicationArguments(...e)}catch(e){throw Xe(1,e),e}}withApplicationEnvironment(e){try{return ye(Ne,{applicationEnvironment:e}),this}catch(e){throw Xe(1,e),e}}withApplicationCulture(e){try{return ye(Ne,{applicationCulture:e}),this}catch(e){throw Xe(1,e),e}}withResourceLoader(e){try{return ke.loadBootResource=e,this}catch(e){throw Xe(1,e),e}}async download(){try{await async function(){lo(ze),await Te(ze),ne(),D(),oe(),await ke.allDownloadsFinished.promise}()}catch(e){throw Xe(1,e),e}}async create(){try{return this.instance||(this.instance=await async function(){return await co(ze),Fe.api}()),this.instance}catch(e){throw Xe(1,e),e}}run(){return this.runMainAndExit()}async runMainAndExit(){try{return ze.config||We(!1,"Null moduleConfig.config"),this.instance||await this.create(),this.instance.runMainAndExit()}catch(e){throw Xe(1,e),e}}async runMain(){try{return ze.config||We(!1,"Null moduleConfig.config"),this.instance||await this.create(),this.instance.runMain()}catch(e){throw Xe(1,e),e}}},go=Xe,po=co;Se||"function"==typeof globalThis.URL||We(!1,"This browser/engine doesn't support URL API. Please use a modern version."),"function"!=typeof globalThis.BigInt64Array&&We(!1,"This browser/engine doesn't support BigInt64Array API. Please use a modern version. See also https://learn.microsoft.com/aspnet/core/blazor/supported-platforms"),globalThis.performance&&"function"==typeof globalThis.performance.now||We(!1,"This browser/engine doesn't support performance.now. Please use a modern version."),Se||globalThis.crypto&&"object"==typeof globalThis.crypto.subtle||We(!1,"This engine doesn't support crypto.subtle. Please use a modern version."),Se||globalThis.crypto&&"function"==typeof globalThis.crypto.getRandomValues||We(!1,"This engine doesn't support crypto.getRandomValues. Please use a modern version."),Ee&&"function"!=typeof process.exit&&We(!1,"This engine doesn't support process.exit. Please use a modern version."),mo.withConfig(/*json-start*/{
   "mainAssemblyName": "ProfessionalHub",
   "resources": {
-    "hash": "sha256-1k4DAEWZtKlzYuMPO401fvOfZWKNXG9QT3UpZdsZdvc=",
+    "hash": "sha256-qBJdgFptZhykgv88cDx9blngEnSDmiE+ONScroIohhQ=",
     "jsModuleNative": [
       {
-        "name": "dotnet.native.6ilbvndvcf.js"
+        "name": "dotnet.native.gyn70opcq7.js"
       }
     ],
     "jsModuleRuntime": [
       {
-        "name": "dotnet.runtime.v2rwe8u38b.js"
+        "name": "dotnet.runtime.uyfhwbfd13.js"
       }
     ],
     "wasmNative": [
       {
-        "name": "dotnet.native.3bptkeu1pi.wasm",
-        "hash": "sha256-X9HNNO0PWod7guUohAjrSJMj6QxYLCm+SljNYaT8Nho=",
+        "name": "dotnet.native.mjledzavap.wasm",
+        "hash": "sha256-kl3KCioIefd3enHfxtrrGZHcFqHrgSFx2cuFa/M2WW0=",
         "cache": "force-cache"
       }
     ],
     "icu": [
       {
         "virtualPath": "icudt_CJK.dat",
-        "name": "icudt_CJK.tjcz0u77k5.dat",
-        "hash": "sha256-SZLtQnRc0JkwqHab0VUVP7T3uBPSeYzxzDnpxPpUnHk=",
+        "name": "icudt_CJK.5lgyv9xn0b.dat",
+        "hash": "sha256-eZuX0pntrUwNrAmFCMwpxJjFA3/Myi/rW2x9mEZ+Mbg=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "icudt_EFIGS.dat",
-        "name": "icudt_EFIGS.tptq2av103.dat",
-        "hash": "sha256-8fItetYY8kQ0ww6oxwTLiT3oXlBwHKumbeP2pRF4yTc=",
+        "name": "icudt_EFIGS.xyuimhy3ww.dat",
+        "hash": "sha256-SQcxb+bdx2UXUCU9tFdOWCr4Ctk64xghCnr0JGLWWKQ=",
         "cache": "force-cache"
       },
       {
         "virtualPath": "icudt_no_CJK.dat",
-        "name": "icudt_no_CJK.lfu7j35m59.dat",
-        "hash": "sha256-L7sV7NEYP37/Qr2FPCePo5cJqRgTXRwGHuwF5Q+0Nfs=",
+        "name": "icudt_no_CJK.h0en30vv0c.dat",
+        "hash": "sha256-T8YllylpxyWp9Aq4AiF+BMAxKXqYyzWB9RA5RqY19vs=",
         "cache": "force-cache"
       }
     ],
     "coreAssembly": [
       {
-        "virtualPath": "System.Private.CoreLib.wasm",
-        "name": "System.Private.CoreLib.fez2f5sfog.wasm",
-        "hash": "sha256-t0J7LSugwXxrKklh2oMu+qecjlG8yxjgJokDSV4K8tU=",
+        "payloadSize": 44112,
+        "virtualPath": "System.Runtime.InteropServices.JavaScript.wasm",
+        "name": "System.Runtime.InteropServices.JavaScript.tq7sacobc9.wasm",
+        "hash": "sha256-y6/F278DpLzPOYAlA+zzNlnhkMcz6xPR37DEZ+u68iE=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "System.Runtime.InteropServices.JavaScript.wasm",
-        "name": "System.Runtime.InteropServices.JavaScript.vs9238bmr6.wasm",
-        "hash": "sha256-4S76Z6V245aKZNHQHXSxPUl98xj3MH4uXwwVR4TzF9I=",
+        "payloadSize": 2736720,
+        "virtualPath": "System.Private.CoreLib.wasm",
+        "name": "System.Private.CoreLib.i1c87wjxnn.wasm",
+        "hash": "sha256-9kWFmKzrt3MSbONWIYpVpoLNNuUNOGD9r2BIgXmJKkk=",
         "cache": "force-cache"
       }
     ],
     "assembly": [
       {
-        "virtualPath": "DocumentFormat.OpenXml.Framework.wasm",
-        "name": "DocumentFormat.OpenXml.Framework.gkdv2pbgqr.wasm",
-        "hash": "sha256-kLPM3h+ZDtLiHufNdZyx3fuSHWCOR4gbXho/X0Hd6DU=",
-        "cache": "force-cache"
-      },
-      {
+        "payloadSize": 4207184,
         "virtualPath": "DocumentFormat.OpenXml.wasm",
-        "name": "DocumentFormat.OpenXml.mmfuu0jv7g.wasm",
-        "hash": "sha256-nnglECDid1xxT8sbUltnJVG7PWweHupk/dShqrSGY0Q=",
+        "name": "DocumentFormat.OpenXml.qk4zr8u8b2.wasm",
+        "hash": "sha256-6vw6WM1mlNpQKLD5hUonSrGKBi0bM8GLv9xMu/wSCsQ=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 265296,
+        "virtualPath": "DocumentFormat.OpenXml.Framework.wasm",
+        "name": "DocumentFormat.OpenXml.Framework.7fl31igcqe.wasm",
+        "hash": "sha256-M7gJfYPKwNI9IQeha8SB8Qg3rX4UXr6p9CrWO1L/ARc=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 310352,
+        "virtualPath": "Google.Protobuf.wasm",
+        "name": "Google.Protobuf.a6w3x1t57t.wasm",
+        "hash": "sha256-ojpStf8MgdVSfVdRwUvX6m1hqf//ZzJdv1T5yX+idE8=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 321104,
+        "virtualPath": "Microsoft.Agents.AI.wasm",
+        "name": "Microsoft.Agents.AI.wu0etzyezi.wasm",
+        "hash": "sha256-2ES4clfAiF5ODfcgjVlMTMRyYCj9ej8zR/pssmGxRq8=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 206416,
+        "virtualPath": "Microsoft.Agents.AI.Abstractions.wasm",
+        "name": "Microsoft.Agents.AI.Abstractions.zxikz28tqp.wasm",
+        "hash": "sha256-56foQ9kwjHBRhJ4Coq6eZSU6g8ucoLqynz5kN5sj0AU=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 31312,
         "virtualPath": "Microsoft.AspNetCore.Authorization.wasm",
-        "name": "Microsoft.AspNetCore.Authorization.dh7olwlugy.wasm",
-        "hash": "sha256-Hz8QBycHQGTn/f4GF08suQ/HfE4D2Q3j9UAnAkzcH8E=",
+        "name": "Microsoft.AspNetCore.Authorization.v2dgb9lclj.wasm",
+        "hash": "sha256-yVrCguP/3zPSQEUxI6EryfWVGJjy/ZtZnC5PmFa26Fo=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 290384,
         "virtualPath": "Microsoft.AspNetCore.Components.wasm",
-        "name": "Microsoft.AspNetCore.Components.d1a4xih1g7.wasm",
-        "hash": "sha256-0aT6/aAhGv17gxO3aKnvU/cdRQCYYkNlEo9HbEdnyOI=",
+        "name": "Microsoft.AspNetCore.Components.bbfv1lbzt6.wasm",
+        "hash": "sha256-uRsTUs7GE27LJOPDE7MgKRVZp+DEwSNxMSlNdItn4PA=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 19536,
         "virtualPath": "Microsoft.AspNetCore.Components.Authorization.wasm",
-        "name": "Microsoft.AspNetCore.Components.Authorization.9qchzb4pf8.wasm",
-        "hash": "sha256-sekhBbVub2waLGx3vQQmat9mMUAAsBSXbSCMYQa43T4=",
+        "name": "Microsoft.AspNetCore.Components.Authorization.muty3y2w4f.wasm",
+        "hash": "sha256-npZVXYLBcJQzPUQQ3flWyjfRNYWhtEYkwHzsgQoqfrM=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 25680,
+        "virtualPath": "Microsoft.AspNetCore.Components.Forms.wasm",
+        "name": "Microsoft.AspNetCore.Components.Forms.x8r1ctuphc.wasm",
+        "hash": "sha256-z3/tsNbKFsaysERKndpFXebhqxmppvG6yu1PR4yg85I=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 90704,
         "virtualPath": "Microsoft.AspNetCore.Components.Web.wasm",
-        "name": "Microsoft.AspNetCore.Components.Web.3njtwxjzfz.wasm",
-        "hash": "sha256-rzxUbJ4Uke1FS19L2vdW5g/DXXKavhweHbwUnIWTmjQ=",
+        "name": "Microsoft.AspNetCore.Components.Web.dkqancdt9z.wasm",
+        "hash": "sha256-/dvK5GXg6kA/q8rfnFPmycmEuAwUDBsyetRqdfxV5DA=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 127056,
         "virtualPath": "Microsoft.AspNetCore.Components.WebAssembly.wasm",
-        "name": "Microsoft.AspNetCore.Components.WebAssembly.n3mgc8jy03.wasm",
-        "hash": "sha256-HdAsSKhkE0iLsOHdOrPTa7oOrOkHhA31ee8PD5/MXt8=",
+        "name": "Microsoft.AspNetCore.Components.WebAssembly.ovasvfxyhk.wasm",
+        "hash": "sha256-FNEEYnkWVOIXQbBYaPcGsnVMJKGzttrtIyqajcMtT0E=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 5200,
         "virtualPath": "Microsoft.AspNetCore.Metadata.wasm",
-        "name": "Microsoft.AspNetCore.Metadata.8zy7vphm2w.wasm",
-        "hash": "sha256-1L9FdBPjcOAyKsMzWyNm9bc/7L2F33Xi3DQjONBMQ5w=",
+        "name": "Microsoft.AspNetCore.Metadata.8q3xhfm24i.wasm",
+        "hash": "sha256-IL5O8Gs3yLdyNqtabzdYZyxS33CLTEPogOGmZ9brj9c=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Configuration.Abstractions.wasm",
-        "name": "Microsoft.Extensions.Configuration.Abstractions.gowl8u142v.wasm",
-        "hash": "sha256-sOiR2UE5uuYEmchxNnLQ+5/uzXdX3kRZQLcsYmK9kbs=",
+        "payloadSize": 70736,
+        "virtualPath": "Microsoft.Extensions.AI.wasm",
+        "name": "Microsoft.Extensions.AI.zgq9q7pu9y.wasm",
+        "hash": "sha256-vSuPnW0b5DSbuh3nJGFs6mqmdK9clithh259rPV4A5Q=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Configuration.Binder.wasm",
-        "name": "Microsoft.Extensions.Configuration.Binder.bpkodf1z0l.wasm",
-        "hash": "sha256-MegLUnpTh9P3Pwl7u04Y9fw4eQeV27otn/rIkiXdhs8=",
+        "payloadSize": 500304,
+        "virtualPath": "Microsoft.Extensions.AI.Abstractions.wasm",
+        "name": "Microsoft.Extensions.AI.Abstractions.zzp6c92ns5.wasm",
+        "hash": "sha256-4QZyUDWzPgTISbzwPX6BdGtBiEaWYU8LOVYhnfvSZbk=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Configuration.Json.wasm",
-        "name": "Microsoft.Extensions.Configuration.Json.2673pa34ah.wasm",
-        "hash": "sha256-CphRmDddas5BGASZtDje8kl72kzPuNOnNAj6O0+9/og=",
-        "cache": "force-cache"
-      },
-      {
+        "payloadSize": 13392,
         "virtualPath": "Microsoft.Extensions.Configuration.wasm",
-        "name": "Microsoft.Extensions.Configuration.zf53umato3.wasm",
-        "hash": "sha256-seuKF9uR0gniD1Gn0ZNzJ7LpMVsRua/YK48yOS1mRxA=",
+        "name": "Microsoft.Extensions.Configuration.r377tykjca.wasm",
+        "hash": "sha256-tyT234iFT/ETkNoaeKJPEmR9exIkXABRKDDaml981/Q=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.DependencyInjection.Abstractions.wasm",
-        "name": "Microsoft.Extensions.DependencyInjection.Abstractions.u2f5hqyl12.wasm",
-        "hash": "sha256-lpSAigRAVXV1Qc+Az+x+LgbS+ndV/gHneBbgKfnr40U=",
+        "payloadSize": 23632,
+        "virtualPath": "Microsoft.Extensions.Configuration.Binder.wasm",
+        "name": "Microsoft.Extensions.Configuration.Binder.xnd4mxioyd.wasm",
+        "hash": "sha256-08fOSxk9jpryWAazCJcZ+DwlFTOBnNaqz6V92E10BOU=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 10320,
+        "virtualPath": "Microsoft.Extensions.Configuration.Json.wasm",
+        "name": "Microsoft.Extensions.Configuration.Json.xy3csy3p5c.wasm",
+        "hash": "sha256-GXMGtPWkU2Q21vCSxo7yEEREoKfkNLuSRUofGm0Vkzo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 53840,
         "virtualPath": "Microsoft.Extensions.DependencyInjection.wasm",
-        "name": "Microsoft.Extensions.DependencyInjection.pf1hzjp9pk.wasm",
-        "hash": "sha256-e9+2ZBTYZqXt/eEzdBRd0RpMIdpfGLdG1em84dKzkV4=",
+        "name": "Microsoft.Extensions.DependencyInjection.4z1e9cst8t.wasm",
+        "hash": "sha256-gKUAE3hsSQ30F63tNK8NTxm8pFh+sHFh7yCYPVw9Tvo=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Diagnostics.Abstractions.wasm",
-        "name": "Microsoft.Extensions.Diagnostics.Abstractions.e1zcqjq3ka.wasm",
-        "hash": "sha256-nt2zMzvzEfqNKntRkTi+gk0OgGfGS7vuRHaDkd2Xgbs=",
-        "cache": "force-cache"
-      },
-      {
+        "payloadSize": 14928,
         "virtualPath": "Microsoft.Extensions.Diagnostics.wasm",
-        "name": "Microsoft.Extensions.Diagnostics.p2a64fgguz.wasm",
-        "hash": "sha256-gZg5Kce2xdBOHoUmHDRKgrIjx6D6KNrjuCfe/Wnj8rk=",
+        "name": "Microsoft.Extensions.Diagnostics.mt7vsg6nzh.wasm",
+        "hash": "sha256-psooDmYw8JeKNRMQP/6WZzEr7bqslqC/5QKTfFe8KRE=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Logging.Abstractions.wasm",
-        "name": "Microsoft.Extensions.Logging.Abstractions.5403japbk1.wasm",
-        "hash": "sha256-qzG/2kFVTi65qVYH37UwFS7LO2MgRoxdo6t37zoqOpc=",
-        "cache": "force-cache"
-      },
-      {
+        "payloadSize": 17488,
         "virtualPath": "Microsoft.Extensions.Logging.wasm",
-        "name": "Microsoft.Extensions.Logging.g2a3t0y5kl.wasm",
-        "hash": "sha256-uPL4PAyoOqw5qvPHNdr3gK/XrqBHjxOvWB4icmAqYSY=",
+        "name": "Microsoft.Extensions.Logging.t8qr2nafwy.wasm",
+        "hash": "sha256-Y+Qv4i9/JxrJtSd5UrLg3a44FmNm2FkRxCg+sLKCoYU=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Options.wasm",
-        "name": "Microsoft.Extensions.Options.45uj507gdj.wasm",
-        "hash": "sha256-qEvb2Oe3506QISqWmfmgFsRa2c3WMjX0kLhyh7v/N84=",
+        "payloadSize": 8272,
+        "virtualPath": "Microsoft.Extensions.Options.ConfigurationExtensions.wasm",
+        "name": "Microsoft.Extensions.Options.ConfigurationExtensions.kx3iuqubge.wasm",
+        "hash": "sha256-aAqLOfjyi4UBecYx6WuVPKUemdgZs3AXDfNMbHlSkW8=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "Microsoft.Extensions.Primitives.wasm",
-        "name": "Microsoft.Extensions.Primitives.xgxhoyl7m0.wasm",
-        "hash": "sha256-T0yMsxSVZKORth/PwZ3UZQJn1J2GpGuqRmYRkiBa2Ac=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "Microsoft.JSInterop.WebAssembly.wasm",
-        "name": "Microsoft.JSInterop.WebAssembly.igy9hupfat.wasm",
-        "hash": "sha256-TrC5o3+ev12lSNygM/Tp1ZUGAX2FXfRUXyt/lv4zNHI=",
-        "cache": "force-cache"
-      },
-      {
+        "payloadSize": 47696,
         "virtualPath": "Microsoft.JSInterop.wasm",
-        "name": "Microsoft.JSInterop.z6kw0vh2f7.wasm",
-        "hash": "sha256-O5p4JHVuKqhXSXYUaHAq8HesRRwKXFBWx7QziaEEia0=",
+        "name": "Microsoft.JSInterop.ln73tl9zqy.wasm",
+        "hash": "sha256-f7Xa0SCnXVDf6x/YmL42S/YSsf6Wrro+1WydP3/Ort0=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "OpenExamSuite.Core.wasm",
-        "name": "OpenExamSuite.Core.lho8yihx1o.wasm",
-        "hash": "sha256-B5ibJ00XSkPx3nZZVzR8DQ8GsXgsiZkqowhumRgNWyI=",
+        "payloadSize": 11856,
+        "virtualPath": "Microsoft.JSInterop.WebAssembly.wasm",
+        "name": "Microsoft.JSInterop.WebAssembly.ztaw6p74ea.wasm",
+        "hash": "sha256-1zhzZJQ9/EFzp9+HLrumBuGAIAmak40v5Usa6xm+dcs=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "OpenExamSuite.ExamIO.wasm",
-        "name": "OpenExamSuite.ExamIO.5x0s9danz4.wasm",
-        "hash": "sha256-V6/5dYsbGiDIB/IOvFzw22BxdZaTi5bmu3C9jESg7v0=",
+        "payloadSize": 314960,
+        "virtualPath": "Microsoft.ML.Tokenizers.wasm",
+        "name": "Microsoft.ML.Tokenizers.43z2ywr3bq.wasm",
+        "hash": "sha256-IHBSgcZh1jEJsEgCIy+TQ7cqHzVKA62Wa7wMONLzhGs=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "OpenExamSuite.Logging.wasm",
-        "name": "OpenExamSuite.Logging.h56rbck2la.wasm",
-        "hash": "sha256-5bLT6vjLL/c6MsEadnDb7Upqk/07qwEIvi3lIJ1X/wk=",
+        "payloadSize": 423504,
+        "virtualPath": "OllamaSharp.wasm",
+        "name": "OllamaSharp.a0rcpwpf1k.wasm",
+        "hash": "sha256-upx9yrXcwg1Tzo34MpvRcXnCXT+JnBTBD+8gwefLCAk=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "PdfSharp.BarCodes.wasm",
-        "name": "PdfSharp.BarCodes.ktmcm0jxxf.wasm",
-        "hash": "sha256-iESO90MeQEIZzI9NIyvzyQhuqNt8MZgmIL1w/aQqXk0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.Charting.wasm",
-        "name": "PdfSharp.Charting.o0ji8dp3na.wasm",
-        "hash": "sha256-OCNZJwTS1oWmF7s28SSXgNCl9Nqj85IAPN7Lwp20ePk=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.Cryptography.wasm",
-        "name": "PdfSharp.Cryptography.5xtnqjvg7c.wasm",
-        "hash": "sha256-x5K8tQgMGo+5ze+J/vi8Und81RgWMtX6mGwOCUd/cik=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.Quality.wasm",
-        "name": "PdfSharp.Quality.l37tmzs3e9.wasm",
-        "hash": "sha256-z3Swg3j6Na7QS3Xot7nrxbYA/Sb6CkPY+i9G+jCnix0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.Shared.wasm",
-        "name": "PdfSharp.Shared.1vnidx418n.wasm",
-        "hash": "sha256-s+VnCInWHA6xPcH50Dtxv9dv7OWURQkt3S4A69jSiPs=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.Snippets.wasm",
-        "name": "PdfSharp.Snippets.egs86v6agt.wasm",
-        "hash": "sha256-8jtJe4L7bE6TOdPBUqzxOC/0c3XMwaWXcOPbiq0FM88=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.System.wasm",
-        "name": "PdfSharp.System.2hhsq0d8pj.wasm",
-        "hash": "sha256-io62nXtcFZfrP+5xTlQTKcf4J26VRGtl30bJG0XDSQE=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.WPFonts.wasm",
-        "name": "PdfSharp.WPFonts.kh5yhb0xew.wasm",
-        "hash": "sha256-SE2l4aTk+YI/wkI4Zb//JZHv7UX0FJGx4r0heQZliPc=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "PdfSharp.wasm",
-        "name": "PdfSharp.6yp2ynd366.wasm",
-        "hash": "sha256-ImL1D4yDVhvpKHK2lJYYAlMExjc0My/HrjqeLMfjPxc=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "ProfessionalHub.AI.PortableRuntime.wasm",
-        "name": "ProfessionalHub.AI.PortableRuntime.zsyct1l5lh.wasm",
-        "hash": "sha256-M6wntDtofGlWQO6garBrYemJ5iC28CFXIBub9D/hVI0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "ProfessionalHub.Core.wasm",
-        "name": "ProfessionalHub.Core.1vpz6j2yfc.wasm",
-        "hash": "sha256-UwDhGGowuHLjj3ci5Y5LZ/Ga59Ro1xLNsxUnNfgtuk4=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "ProfessionalHub.wasm",
-        "name": "ProfessionalHub.esc680yc1a.wasm",
-        "hash": "sha256-Pq5VEsJQCo1jOrG2XhYjAcnqYQ2TviaxThReHIAFkKw=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Collections.wasm",
-        "name": "System.Collections.ldyc6younx.wasm",
-        "hash": "sha256-9zhTpfr9sii4DKcniSXZgmtE+x7VWCDkcN9kDxLvtzY=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Collections.Concurrent.wasm",
-        "name": "System.Collections.Concurrent.v5t71ioxqg.wasm",
-        "hash": "sha256-nYdX2z+zj5LXNQAhMlieQNwLWOwRTY8/tabYC0XBTIQ=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Collections.Immutable.wasm",
-        "name": "System.Collections.Immutable.w3cflisedu.wasm",
-        "hash": "sha256-DOjGp0REWrBioSd0wM0W9R7z2Q1s3HpkHsJaqMfqg6c=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Collections.NonGeneric.wasm",
-        "name": "System.Collections.NonGeneric.dtj2e5wpmg.wasm",
-        "hash": "sha256-0RLaNiH5OE9+IYPAv+vnUjfq/rPI9S1xTfZBbxJ5WBA=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Collections.Specialized.wasm",
-        "name": "System.Collections.Specialized.i3vybuidg5.wasm",
-        "hash": "sha256-EquhSfsFyZOxk44DkDmwJM+zn8J8a31WXmsy7Py1s+I=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.ComponentModel.Primitives.wasm",
-        "name": "System.ComponentModel.Primitives.03cyh2t5e8.wasm",
-        "hash": "sha256-VIVkNwfbYkjfT68uOKMQSCfz5TaFZx4ev1fBIpwNI8g=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.ComponentModel.TypeConverter.wasm",
-        "name": "System.ComponentModel.TypeConverter.5yyqeb216n.wasm",
-        "hash": "sha256-k5IyMGDaTxG2jaQj4jq6l1CNJaykYvtRwApR23VZu94=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.ComponentModel.wasm",
-        "name": "System.ComponentModel.s232flgnjt.wasm",
-        "hash": "sha256-7OA+WnxIg5TssRh+xjETpuPUwNjf1b2sxNwMEornP6I=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Console.wasm",
-        "name": "System.Console.cndhgwexei.wasm",
-        "hash": "sha256-qPBFEL8sMWrtFtr3azmtNHsC+/obYpkez1UtUPb4zPw=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Diagnostics.DiagnosticSource.wasm",
-        "name": "System.Diagnostics.DiagnosticSource.ozfqrf4drf.wasm",
-        "hash": "sha256-jBUtFaxRGYXvNbhvnGt/UW2Jn87dsFvqbJFbJ8vkpOo=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Diagnostics.Process.wasm",
-        "name": "System.Diagnostics.Process.tgd8lnb90h.wasm",
-        "hash": "sha256-Ldd+TSIYMFoA6mbnqn/SmoKH/bJx1LR191sX8Mygcs8=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Diagnostics.TraceSource.wasm",
-        "name": "System.Diagnostics.TraceSource.uen8j6603o.wasm",
-        "hash": "sha256-hlO6YuE0FgozCB1qjHvo4FbJi2zqSHzTKPNHU2KbYKA=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Formats.Asn1.wasm",
-        "name": "System.Formats.Asn1.05fj5918hw.wasm",
-        "hash": "sha256-nDNQrZjIAwyV5+JEkhraFB0LW7+xmeoKJfC2HfRmvXc=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Formats.Nrbf.wasm",
-        "name": "System.Formats.Nrbf.7he6jtfix2.wasm",
-        "hash": "sha256-y4V7BXi63jU8d8X3STumZMWKn2c3p4ZMnDpYEsmcgbo=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.IO.Compression.wasm",
-        "name": "System.IO.Compression.jzi6ngi5j4.wasm",
-        "hash": "sha256-YUM64bXMsyfGWrJjjJN04N6Pxe31KdWX2zB8aGvt5+c=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.IO.Packaging.wasm",
-        "name": "System.IO.Packaging.38iq1td87v.wasm",
-        "hash": "sha256-PRzme2/AEPf95eQUqpuiXycelICS5DgK4eyBZwE+cy4=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.IO.Pipelines.wasm",
-        "name": "System.IO.Pipelines.vzvfqnd2li.wasm",
-        "hash": "sha256-u7WHNZL2QLk3HJfSgl81Z/nT6PJAWM/EWs5Y+d2RtY0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Linq.Expressions.wasm",
-        "name": "System.Linq.Expressions.y45sklj4rb.wasm",
-        "hash": "sha256-AkFy+RKLR7JrYiXNXtOICM2ubXuw4rqzEKQyi0DWSj4=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Linq.wasm",
-        "name": "System.Linq.g98fbu7mxo.wasm",
-        "hash": "sha256-bBUICXaKbUr8Lo+pFBz9jqNF5ZJkscHUpD8zxTN/yLk=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Memory.wasm",
-        "name": "System.Memory.uzli6r7qhj.wasm",
-        "hash": "sha256-Jr4AL9vd06qWQY+f1ir0sJL0A+S7WAy311cO8+qTnHQ=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Net.Http.Json.wasm",
-        "name": "System.Net.Http.Json.mm2g7zmv41.wasm",
-        "hash": "sha256-sps/XWRTz+mUaZBmXPqs92V6tQStB8t9uXaHyfdXnV4=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Net.Http.wasm",
-        "name": "System.Net.Http.y7k114j8ly.wasm",
-        "hash": "sha256-YoJd2anCBAadh6GZHBUQSQl159JjT0CwkOtLQOQY//c=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Net.Mail.wasm",
-        "name": "System.Net.Mail.qxdd3l1jun.wasm",
-        "hash": "sha256-zq6NZnR0YK4Fl7bnGnuJhy/gI9Kcy2ah+B7QYMmAzM8=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Net.Primitives.wasm",
-        "name": "System.Net.Primitives.nec1rlekxe.wasm",
-        "hash": "sha256-D0QNoHW/8PoZFJJCxm34lsx+ZcoPKyG5LVNoXgw3LL8=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.ObjectModel.wasm",
-        "name": "System.ObjectModel.baajxnz6pi.wasm",
-        "hash": "sha256-LRgKnIdeqwjEZeSnlJiNApNvcgBWh5GAqlGZwD8Tylg=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Private.Uri.wasm",
-        "name": "System.Private.Uri.brc4sbv9k9.wasm",
-        "hash": "sha256-aQ6vWmybLPGlvPm1Ifw4C3TTrTwVzq9h+RSo618PGF0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Private.Xml.wasm",
-        "name": "System.Private.Xml.fnityc6uae.wasm",
-        "hash": "sha256-VQqs/CG0/RSCkPgJY0mmf4AKXxDbiwn8CblWifHdh2A=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Private.Xml.Linq.wasm",
-        "name": "System.Private.Xml.Linq.dcnuazf7g2.wasm",
-        "hash": "sha256-U8hHPtYwu//CGQ6G2eWdnG5mI7vwehVWhNUPeN9n64M=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Reflection.Emit.ILGeneration.wasm",
-        "name": "System.Reflection.Emit.ILGeneration.2d5gaes07q.wasm",
-        "hash": "sha256-2n4Km+uCPNqk94wZXVe/9ZEom3R6fDDPAA9mhPflD9Q=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Reflection.Emit.Lightweight.wasm",
-        "name": "System.Reflection.Emit.Lightweight.o1rq3aaof1.wasm",
-        "hash": "sha256-lAnWvKnfH1rM+64mpuLGO6iXkrAsr8uy/lBUXiDVLws=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Reflection.Emit.wasm",
-        "name": "System.Reflection.Emit.w9yihwoosi.wasm",
-        "hash": "sha256-/NDWkDecikHeNRgPX+do5pXHdPpkD25FQ7EbIR5cuD0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Reflection.Metadata.wasm",
-        "name": "System.Reflection.Metadata.2to55m4fjd.wasm",
-        "hash": "sha256-1kk3gbq4N/04mGz7yIhkASytaLkpmcGjKYD9Q9ra6Ac=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Reflection.Primitives.wasm",
-        "name": "System.Reflection.Primitives.n4vvjn3p23.wasm",
-        "hash": "sha256-V84BLVSiiio1TpZoEkTOtmD6sWk4h0A0RcglyII/5uU=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Runtime.InteropServices.wasm",
-        "name": "System.Runtime.InteropServices.tms6ssaz0a.wasm",
-        "hash": "sha256-dcINqnHj/vx+/dXjP0ZmXz17oPEfT4xwqdum5uQciH0=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Runtime.Numerics.wasm",
-        "name": "System.Runtime.Numerics.36cldoj3hg.wasm",
-        "hash": "sha256-JVJKK+L6SWucBXEq6KeoAXDVtlLf5Nsvsf7JdqnU+NY=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Runtime.Serialization.Formatters.wasm",
-        "name": "System.Runtime.Serialization.Formatters.fkkqsi77m1.wasm",
-        "hash": "sha256-YcF4MG4tgmjV8YWT1oKRPAo17CU/fftjwztHJ+GvpFc=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Runtime.wasm",
-        "name": "System.Runtime.0zhy58qpqp.wasm",
-        "hash": "sha256-fLS3O8ZQzFsJGT0PX7syGMI9cERNg+X6cw/LUsavTy8=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Security.Claims.wasm",
-        "name": "System.Security.Claims.j3hsbwq8av.wasm",
-        "hash": "sha256-j1ACT9sZs8wtLYfWqDT194fCb8Wb7fKKiWEyMhjfg7g=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Security.Cryptography.wasm",
-        "name": "System.Security.Cryptography.nyddrme7vc.wasm",
-        "hash": "sha256-EcUSpxD2E4Xm26HFKQHUZORW8XAxoje8fHiLN0NFlhg=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Security.Cryptography.Pkcs.wasm",
-        "name": "System.Security.Cryptography.Pkcs.x0kg04c4an.wasm",
-        "hash": "sha256-YRnKHrj4LM17RL9Zmt8dbvajUIGxZ/+Jwb7u7Up0Lr4=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Text.Encoding.CodePages.wasm",
-        "name": "System.Text.Encoding.CodePages.f8f33t3dku.wasm",
-        "hash": "sha256-IanZsHCJILj5JhrpX700YhZ6ecmycewkKZ4lPZqY4RU=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Text.Encoding.Extensions.wasm",
-        "name": "System.Text.Encoding.Extensions.mo66izveyc.wasm",
-        "hash": "sha256-VpUCQaTNaREDT50lAsX742wZT+Rk57MCHP1uZOh955Q=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Text.Encodings.Web.wasm",
-        "name": "System.Text.Encodings.Web.29zaodjq3a.wasm",
-        "hash": "sha256-9uxkZc7c50dVPzCMbqV2EdpfE0lt+wAi7VNkKr5wHNw=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Text.Json.wasm",
-        "name": "System.Text.Json.mr03g6zz22.wasm",
-        "hash": "sha256-XgGoEmvpYqnbxJ+LlpYZleZGxJJwRoWC47C+ko8q7MI=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Text.RegularExpressions.wasm",
-        "name": "System.Text.RegularExpressions.p8nqn10k52.wasm",
-        "hash": "sha256-KRNFniRnm5Ubtcg4bzkltbzNr3vGwXAVEWND31usjfQ=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Threading.Tasks.Parallel.wasm",
-        "name": "System.Threading.Tasks.Parallel.rvvppw547r.wasm",
-        "hash": "sha256-p/ZOvOMufP17Ei0jrQzygCUgQEWxvbQFKby1AW2djRg=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Threading.wasm",
-        "name": "System.Threading.12i39qsnol.wasm",
-        "hash": "sha256-KU83MRpJ4VxaEgTPUiohetF5tZ1Q7LTHzw6VeMeVaPE=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Xml.Linq.wasm",
-        "name": "System.Xml.Linq.6wuwtpojma.wasm",
-        "hash": "sha256-mhrhqbcdU5bX1y5th/2l7O/RTTxzxI2wcDTxJp2SrvY=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Xml.ReaderWriter.wasm",
-        "name": "System.Xml.ReaderWriter.v88qryrfhj.wasm",
-        "hash": "sha256-wSBGiHZ1BnKNDpYdTZijoDKOLF73Tfbt6y2I/sEw1pM=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Xml.XDocument.wasm",
-        "name": "System.Xml.XDocument.bqn2o9shp8.wasm",
-        "hash": "sha256-XT/mm5bSSre51GY84m2u43QN7tXvkrjgZ9EfmMwr7rg=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.Xml.XmlSerializer.wasm",
-        "name": "System.Xml.XmlSerializer.07lm07qlf0.wasm",
-        "hash": "sha256-zHC885up+ENOhsJv79FKjfc8maBYtosn/68tkT6LEMU=",
-        "cache": "force-cache"
-      },
-      {
-        "virtualPath": "System.wasm",
-        "name": "System.bzv2fdl90t.wasm",
-        "hash": "sha256-mZ7y24m4d4nPhekDCaX/s4ndZUg4tuEzoGPjRPw1Xsw=",
-        "cache": "force-cache"
-      },
-      {
+        "payloadSize": 31824,
         "virtualPath": "UglyToad.PdfPig.Core.wasm",
-        "name": "UglyToad.PdfPig.Core.jea0as4isi.wasm",
-        "hash": "sha256-VdFUSpc0eIK7Hr6tSHtEbQBGKfNZu0ugkRGm066x6uI=",
+        "name": "UglyToad.PdfPig.Core.dmoagtwcbv.wasm",
+        "hash": "sha256-JT+Ky6LJNyIyoOIOW6AXiJK1CxZWQ5JPYTUbh80ouxk=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 20560,
         "virtualPath": "UglyToad.PdfPig.DocumentLayoutAnalysis.wasm",
-        "name": "UglyToad.PdfPig.DocumentLayoutAnalysis.kdlyxwmtju.wasm",
-        "hash": "sha256-SH5ROyOlfHq7gtatocCrf2ENZV0+IevG62bwVy4usFU=",
+        "name": "UglyToad.PdfPig.DocumentLayoutAnalysis.28bitgtsm4.wasm",
+        "hash": "sha256-UlYoTKHHXUc6e4N2igBqep4wnpIr36xgEQP5BGTCuVs=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 1031248,
         "virtualPath": "UglyToad.PdfPig.Fonts.wasm",
-        "name": "UglyToad.PdfPig.Fonts.j0fn8kkgyu.wasm",
-        "hash": "sha256-PTwiySzfcZ/1APtysThAk5SoMGmINvZD6AYy+mt2awg=",
+        "name": "UglyToad.PdfPig.Fonts.uq2im8guyk.wasm",
+        "hash": "sha256-mqvLQojMsWuUEHO14jV+B3lq0x9e4j2Q5MARC8E0pyc=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 4176,
         "virtualPath": "UglyToad.PdfPig.Package.wasm",
-        "name": "UglyToad.PdfPig.Package.u4wlb29sd7.wasm",
-        "hash": "sha256-Eqfxbd8XBhTxoZExORgjeMBEmrK20uUQAaaiGVnqA6Y=",
+        "name": "UglyToad.PdfPig.Package.o5h7ae76ir.wasm",
+        "hash": "sha256-nIQ3meUZEG1YnZpHoIaQXDqVDVehQWdOHjMvu+1SQ4Y=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 20048,
         "virtualPath": "UglyToad.PdfPig.Tokenization.wasm",
-        "name": "UglyToad.PdfPig.Tokenization.orjth549he.wasm",
-        "hash": "sha256-rJFMIdBY0q+L+cJXl3AkzzKTiu03ZfRQiKy0CQvwHLM=",
+        "name": "UglyToad.PdfPig.Tokenization.e7njcv2l3q.wasm",
+        "hash": "sha256-OsQ/C8ArimFl1P+3nOyNFK6AnxBlUjlkudg17uayVFM=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 42576,
         "virtualPath": "UglyToad.PdfPig.Tokens.wasm",
-        "name": "UglyToad.PdfPig.Tokens.5nhabphyue.wasm",
-        "hash": "sha256-LwnKxF5+9tahb1+fffRuTkpI/TkAzmMhx/bW2gBa+1s=",
+        "name": "UglyToad.PdfPig.Tokens.0733f6az0j.wasm",
+        "hash": "sha256-FCYYfgpp11fVS0uyGrSk96ZPfjhyi+oxcZn6PcBtlcA=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 3945552,
         "virtualPath": "UglyToad.PdfPig.wasm",
-        "name": "UglyToad.PdfPig.fhuncxeej4.wasm",
-        "hash": "sha256-7fWOJedWTO7d5nMbd0cwtEfv1I9WV6xv4nk7uR/CkNY=",
+        "name": "UglyToad.PdfPig.g795zmdym7.wasm",
+        "hash": "sha256-3CjpTHH2YOdaCJs4kwaZBtveBcnZUMeJ2ZXDLWedBDo=",
         "cache": "force-cache"
       },
       {
-        "virtualPath": "protobuf-net.Core.wasm",
-        "name": "protobuf-net.Core.e7ji5flqrl.wasm",
-        "hash": "sha256-Rj11DiH/1X/zmKzv+0wketjfgvk44xD6jP6qzMNnJPY=",
+        "payloadSize": 35408,
+        "virtualPath": "PdfSharp.BarCodes.wasm",
+        "name": "PdfSharp.BarCodes.pjfiu9xx8x.wasm",
+        "hash": "sha256-y+6uuCyB5P3+isY7S5B1bDTE07u0MdogKcMSCulTJVA=",
         "cache": "force-cache"
       },
       {
+        "payloadSize": 87632,
+        "virtualPath": "PdfSharp.Charting.wasm",
+        "name": "PdfSharp.Charting.g0ow6u40r0.wasm",
+        "hash": "sha256-cIDYFLZrerHfjJxbd2wiOwZd/EO6/Ms7yFD6Bj0c7lo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 14928,
+        "virtualPath": "PdfSharp.Cryptography.wasm",
+        "name": "PdfSharp.Cryptography.uqxfyww04i.wasm",
+        "hash": "sha256-asWaeG5KuYWzKANG0/CPgJW6mU77FhDGuq/yX2Ulb0s=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 40016,
+        "virtualPath": "PdfSharp.Quality.wasm",
+        "name": "PdfSharp.Quality.k23x2uzclo.wasm",
+        "hash": "sha256-NMgWdjxe82i9fYAJoZC8EQlZ2+ELFKXRBRbZtEtdv3g=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 19536,
+        "virtualPath": "PdfSharp.Shared.wasm",
+        "name": "PdfSharp.Shared.usxqn0c1ef.wasm",
+        "hash": "sha256-nqRdXH0muRBKCPyjvpCN2suorg7+J3DadW+EY09OGQ0=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 154192,
+        "virtualPath": "PdfSharp.Snippets.wasm",
+        "name": "PdfSharp.Snippets.0yhabtj398.wasm",
+        "hash": "sha256-WOinNVqzFRxCf6AXVoLXUP0OPWMeOPxZfj8ocQ1XUOo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "PdfSharp.System.wasm",
+        "name": "PdfSharp.System.v82s903kel.wasm",
+        "hash": "sha256-X9PWFIasrskH4yWYD90OTMyX733CbSU9iO3hAxTcmJ0=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 420944,
+        "virtualPath": "PdfSharp.WPFonts.wasm",
+        "name": "PdfSharp.WPFonts.9o6rjuo11h.wasm",
+        "hash": "sha256-iUVmRRCRD71lQ/Y7ejvX3Xy1JLnicK8cL18XgSFJ4TE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 472656,
+        "virtualPath": "PdfSharp.wasm",
+        "name": "PdfSharp.hu77is8e7g.wasm",
+        "hash": "sha256-h5r8Vaw0mtGgrJwkqwUpf8KhEaJD+TTZ6VIxJqVBYN0=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 284752,
         "virtualPath": "protobuf-net.wasm",
-        "name": "protobuf-net.ifv4ycdg1l.wasm",
-        "hash": "sha256-4qUY5RAg5lv+FWSHgmi7nlWid9igzNNXGe+X+Rzhmsk=",
+        "name": "protobuf-net.ngwy9ykba1.wasm",
+        "hash": "sha256-KbaOtT2svhqZSdJaUSGqdjn7dK5b3I0gMlrXvqXWAPo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 299600,
+        "virtualPath": "protobuf-net.Core.wasm",
+        "name": "protobuf-net.Core.pjge0thlbp.wasm",
+        "hash": "sha256-RS8piEHXkwg1fZPl1k+Qa5lwhq/8G1UP1WpPKcUep4c=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4454480,
+        "virtualPath": "Radzen.Blazor.wasm",
+        "name": "Radzen.Blazor.svktozipsw.wasm",
+        "hash": "sha256-CA1wXkif2eDEuNlpvC3RODWssdxQyADXaF3tpYDailg=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 45648,
+        "virtualPath": "System.Formats.Nrbf.wasm",
+        "name": "System.Formats.Nrbf.ovaf11wn7q.wasm",
+        "hash": "sha256-LBbIGZKDfqC2n2RPW/ufYe6DKMFoBLlCxJQdyzpjtkw=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 61520,
+        "virtualPath": "System.IO.Packaging.wasm",
+        "name": "System.IO.Packaging.hml0o3bnc1.wasm",
+        "hash": "sha256-hx6bxOscItDKkxH2IdfPNcLm/g95sUFiA85KvByHHdU=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 82000,
+        "virtualPath": "System.Security.Cryptography.Pkcs.wasm",
+        "name": "System.Security.Cryptography.Pkcs.fjmg0n7qrg.wasm",
+        "hash": "sha256-G4LX23ByeOl+iomADxPN1VzbvA3NGrgcRQScWVJik1g=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 286288,
+        "virtualPath": "Microsoft.CSharp.wasm",
+        "name": "Microsoft.CSharp.zqroe7oj8w.wasm",
+        "hash": "sha256-hdOMYIdEYLbMH/nxmm16ilIMkwztUj5IDACCZxC514I=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 7248,
+        "virtualPath": "Microsoft.Extensions.Configuration.Abstractions.wasm",
+        "name": "Microsoft.Extensions.Configuration.Abstractions.grhzlxrmwi.wasm",
+        "hash": "sha256-VDJlX8jVe8bo6cvkCJ/YSqaIA4u8INegskmLox8qI1U=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 26704,
+        "virtualPath": "Microsoft.Extensions.DependencyInjection.Abstractions.wasm",
+        "name": "Microsoft.Extensions.DependencyInjection.Abstractions.apdj49i41d.wasm",
+        "hash": "sha256-HjSBfroe5/RZMyLJJSkUHUwP0z9xHyv2I0QVhyWM/GQ=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 8272,
+        "virtualPath": "Microsoft.Extensions.Diagnostics.Abstractions.wasm",
+        "name": "Microsoft.Extensions.Diagnostics.Abstractions.qz20gv1zfo.wasm",
+        "hash": "sha256-2jQ7jiew9q+5Ke8i4fl+RClN1kk9u0ejlFTCHyIWg4Q=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 34384,
+        "virtualPath": "Microsoft.Extensions.Logging.Abstractions.wasm",
+        "name": "Microsoft.Extensions.Logging.Abstractions.jm0wfmn1ym.wasm",
+        "hash": "sha256-KwJE+OaQ5Ow4mbk31ILYrmJIIWWgvWgHLucc7nOlFvY=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 28752,
+        "virtualPath": "Microsoft.Extensions.Options.wasm",
+        "name": "Microsoft.Extensions.Options.4ede725wv7.wasm",
+        "hash": "sha256-tMVOat0PtmWfZbOGJM9WqTlqKFxx1P4A9xDTw/Zz9VM=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 11344,
+        "virtualPath": "Microsoft.Extensions.Primitives.wasm",
+        "name": "Microsoft.Extensions.Primitives.1cw8f4prw0.wasm",
+        "hash": "sha256-T1vljupCAO//4Au7oNib235dVE8HSLpLlZVTjVV5Gtg=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 6224,
+        "virtualPath": "System.Collections.Concurrent.wasm",
+        "name": "System.Collections.Concurrent.zd3xjcxxhv.wasm",
+        "hash": "sha256-Z4ISbCS73k0Do8RZJDxEeYXwIdsMRwqkq2eh22AEtYw=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 127056,
+        "virtualPath": "System.Collections.Immutable.wasm",
+        "name": "System.Collections.Immutable.cgtx558qq3.wasm",
+        "hash": "sha256-XGxuDmG7uMRNGuKfcchuyaUxciFHYQ0xz6t2NSQCEjw=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 14928,
+        "virtualPath": "System.Collections.NonGeneric.wasm",
+        "name": "System.Collections.NonGeneric.cl65abf4gn.wasm",
+        "hash": "sha256-YAnwfo8TnNrma7i5WH9cmhvYCWJE4IMDIwND9sMdXCU=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 15952,
+        "virtualPath": "System.Collections.Specialized.wasm",
+        "name": "System.Collections.Specialized.1t82w40qtr.wasm",
+        "hash": "sha256-6zY0A4Mn81jxiLcBK0A1dmH8DOT39Gqh0SSqeMPNCJQ=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 64592,
+        "virtualPath": "System.Collections.wasm",
+        "name": "System.Collections.g619rabrmr.wasm",
+        "hash": "sha256-yL5SD+WY6tLvxYPhfTxrQnoD1zlUjy9EMO5yxOcGL0c=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 23120,
+        "virtualPath": "System.ComponentModel.Annotations.wasm",
+        "name": "System.ComponentModel.Annotations.4xs6yh8et0.wasm",
+        "hash": "sha256-GOLxjrI+EhjJPx313IE+uKYfoRGHflbqK7rIXtFaos0=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 13904,
+        "virtualPath": "System.ComponentModel.Primitives.wasm",
+        "name": "System.ComponentModel.Primitives.xh145u5ubl.wasm",
+        "hash": "sha256-a/KX6ylR2RbkchJLsqiaD/80a5wurF/ZqnUF+HfZJlY=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 110672,
+        "virtualPath": "System.ComponentModel.TypeConverter.wasm",
+        "name": "System.ComponentModel.TypeConverter.8gzu33brzx.wasm",
+        "hash": "sha256-+E0QPZKPpXEaUT3zrx7jajoNgPFEpZjYDx1krnCDZ+w=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.ComponentModel.wasm",
+        "name": "System.ComponentModel.dre8ytm0cg.wasm",
+        "hash": "sha256-uVJJUT1DKu5RCowE7r2KWzwN9Q9Ep0+XYi0dg7lEvvs=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 14416,
+        "virtualPath": "System.Console.wasm",
+        "name": "System.Console.v50phzuoxp.wasm",
+        "hash": "sha256-E8oYDdqBwnUPFeXbmyj0sclL0DIAayxvbH1w9g9+S64=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4176,
+        "virtualPath": "System.Core.wasm",
+        "name": "System.Core.t6tnvkigcb.wasm",
+        "hash": "sha256-e53EUPgKw2vUiPP4k9m6w1MDzGSla5436cpr+BcdORQ=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 5200,
+        "virtualPath": "System.Data.Common.wasm",
+        "name": "System.Data.Common.6bx6ns04dn.wasm",
+        "hash": "sha256-IlX+rtpBRRQsBVvSLmmzeNYVfqx6nnTtZhoNteaLBvA=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 155216,
+        "virtualPath": "System.Diagnostics.DiagnosticSource.wasm",
+        "name": "System.Diagnostics.DiagnosticSource.gysz4ym0ge.wasm",
+        "hash": "sha256-WCk9n3mD5glGarDrYHSxVJ/yosouW9/2YN52xqqIfbE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 5712,
+        "virtualPath": "System.Diagnostics.Process.wasm",
+        "name": "System.Diagnostics.Process.hy9xxztiok.wasm",
+        "hash": "sha256-qS2XzNliRHQI/F743SsiK474f8NvFyayEot+KSL5pPE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 9808,
+        "virtualPath": "System.Diagnostics.TraceSource.wasm",
+        "name": "System.Diagnostics.TraceSource.f0jmvj3wrc.wasm",
+        "hash": "sha256-QRvbM8YKc9r02Q0foYbZKRLYQgkvXnVYby1ipIzvUfE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 10320,
+        "virtualPath": "System.Drawing.Primitives.wasm",
+        "name": "System.Drawing.Primitives.myh2yecqe9.wasm",
+        "hash": "sha256-bmEXg2X9cRdipHEVPgT94op5cxxG6ANk9+MZfUQ3vBs=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Drawing.wasm",
+        "name": "System.Drawing.3bol086sgb.wasm",
+        "hash": "sha256-sRGmaSBlOf/bQnTB1qXnbF0bok44BoRdRtQlNm8PzRg=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 66640,
+        "virtualPath": "System.Formats.Asn1.wasm",
+        "name": "System.Formats.Asn1.xn5zza8qsd.wasm",
+        "hash": "sha256-bXI/U3Ax71hMzvP7/UlkSbLbuB++QGXEeQumYSAiCBE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 137808,
+        "virtualPath": "System.IO.Compression.wasm",
+        "name": "System.IO.Compression.zepy0tj66g.wasm",
+        "hash": "sha256-K/nGZLfxFGZRafzlEyLUgvoocs9OiqHmbJPAFCDf65I=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 6736,
+        "virtualPath": "System.IO.Pipelines.wasm",
+        "name": "System.IO.Pipelines.054uks7kmr.wasm",
+        "hash": "sha256-dGTIH6AlAw8K0y1udxO3GETzAw3NZduuU8XptFR5gQ8=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 451152,
+        "virtualPath": "System.Linq.Expressions.wasm",
+        "name": "System.Linq.Expressions.r5hbkp7x6x.wasm",
+        "hash": "sha256-YYxzb7D6IUfxFArrt5QpMhsc2Di2Kxc8rO5MaH5uZMA=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 56912,
+        "virtualPath": "System.Linq.Queryable.wasm",
+        "name": "System.Linq.Queryable.hjjepds9n9.wasm",
+        "hash": "sha256-k5hJJ7oqLeClH4/pw+FXZVGIloGT1O3raQ+XL+e6N3o=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 172112,
+        "virtualPath": "System.Linq.wasm",
+        "name": "System.Linq.3cplunqw0w.wasm",
+        "hash": "sha256-g610hMBaVxoZpO+bWx4SzrdXJVfXDD7xUVUyLUsejck=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 22096,
+        "virtualPath": "System.Memory.wasm",
+        "name": "System.Memory.7a35yfpult.wasm",
+        "hash": "sha256-IVKIANmNf1f1C5gNDNUq20Oru14Xl7wfmXzuHLLuuMc=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 21072,
+        "virtualPath": "System.Net.Http.Json.wasm",
+        "name": "System.Net.Http.Json.9nyk0kwju7.wasm",
+        "hash": "sha256-ZXxuG3byVbZwGkRA0fToGfjN7cXlFUhSwn8H2qnnpFU=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 187472,
+        "virtualPath": "System.Net.Http.wasm",
+        "name": "System.Net.Http.3zmbrsxzhg.wasm",
+        "hash": "sha256-8fv0WpAUQ4SHFCObC1u87i1rXehW+lxSH3AE4UYBCTk=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 13904,
+        "virtualPath": "System.Net.Mail.wasm",
+        "name": "System.Net.Mail.r4t6bqai1r.wasm",
+        "hash": "sha256-BXQoZmR6F/LcaU7n3OOw+vnEiYeREGjwQJZLFj+je2M=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 7760,
+        "virtualPath": "System.Net.Primitives.wasm",
+        "name": "System.Net.Primitives.9nhozrclla.wasm",
+        "hash": "sha256-q0Excp5XSHLdxmNT3CcrXcpIEBjhkpgkgH8bkEuFitY=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 12880,
+        "virtualPath": "System.ObjectModel.wasm",
+        "name": "System.ObjectModel.rlwdxmpzcl.wasm",
+        "hash": "sha256-Tw+dShMs3v8mv1tfCKuYiNGvo6Ysd4Uwvn5K/yTLwtc=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 80976,
+        "virtualPath": "System.Private.Uri.wasm",
+        "name": "System.Private.Uri.okpkw6i2ch.wasm",
+        "hash": "sha256-iKlhpgwZS8zaVi/VgU5jt5Y+FaYLSh8Udd9XLMedVDM=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 45136,
+        "virtualPath": "System.Private.Xml.Linq.wasm",
+        "name": "System.Private.Xml.Linq.2a6u54b326.wasm",
+        "hash": "sha256-tl/VeTFMMRvPWzLgaVjHpHZKB2SZfsTina2dhjTquwM=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 1184848,
+        "virtualPath": "System.Private.Xml.wasm",
+        "name": "System.Private.Xml.qp3rzjagfp.wasm",
+        "hash": "sha256-cuUzaBxN+uXwczbne3jpKQIuRvRtCS60s/C/gGKrTnc=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Reflection.Emit.ILGeneration.wasm",
+        "name": "System.Reflection.Emit.ILGeneration.yg0n28vngf.wasm",
+        "hash": "sha256-InR/3W9Vq5ww6et+c9fItesWAkCnmuk5rle4xKwtd9o=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Reflection.Emit.Lightweight.wasm",
+        "name": "System.Reflection.Emit.Lightweight.dkwd2x01ka.wasm",
+        "hash": "sha256-HYwWqZloNnJBl7ApuvpYkLNf3Ow+LQ3GbVzF5OJvxn0=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 5200,
+        "virtualPath": "System.Reflection.Emit.wasm",
+        "name": "System.Reflection.Emit.6ejrimubht.wasm",
+        "hash": "sha256-Eluvu6znuoPcNTgFgRvvWfcoBgruXf0L3kPwEb3JAcQ=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 26704,
+        "virtualPath": "System.Reflection.Metadata.wasm",
+        "name": "System.Reflection.Metadata.qf744og1tk.wasm",
+        "hash": "sha256-Wt3aFPqWlbPSElgqjZ4nh2uKpZmxMR5FiVzTXV/YYRg=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Reflection.Primitives.wasm",
+        "name": "System.Reflection.Primitives.sr39afldzp.wasm",
+        "hash": "sha256-WPHCRvHZZa0dZ20iiUINLcLT41K+zNqqX5IG6yC9KLw=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Runtime.InteropServices.wasm",
+        "name": "System.Runtime.InteropServices.h45u78t9gg.wasm",
+        "hash": "sha256-j/P89v2MxGvt+Y4i4ajPrcb9yjdm5kbgTypp6vcLK2U=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 112720,
+        "virtualPath": "System.Runtime.Numerics.wasm",
+        "name": "System.Runtime.Numerics.y5v0kuk48x.wasm",
+        "hash": "sha256-xqmiwhcDJzhdfqe5y6mV3lzVJCbyCfEuJn6UZ8pVIxk=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 6736,
+        "virtualPath": "System.Runtime.Serialization.Formatters.wasm",
+        "name": "System.Runtime.Serialization.Formatters.wn4quwnem4.wasm",
+        "hash": "sha256-HOgf0oHRCugc49Ygu8r/5QYDXMTvvZVP5qZVPVOFA3M=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 15952,
+        "virtualPath": "System.Runtime.wasm",
+        "name": "System.Runtime.afwugzqt0p.wasm",
+        "hash": "sha256-plv93QcWZYtyKGJZJCu6HWHyFtWjp8Gq+nD7bsXIN4o=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 11856,
+        "virtualPath": "System.Security.Claims.wasm",
+        "name": "System.Security.Claims.15jfhzi6bt.wasm",
+        "hash": "sha256-WzTZLN7qTsbryTawzrsZr5uWePBgF8cIbCaB3QxjT50=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 115792,
+        "virtualPath": "System.Security.Cryptography.wasm",
+        "name": "System.Security.Cryptography.eedtlz0m1d.wasm",
+        "hash": "sha256-6vWt3ury2wrEPKQlL2oT80FfgzMk65JTGFmf/N84jMI=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 699472,
+        "virtualPath": "System.Text.Encoding.CodePages.wasm",
+        "name": "System.Text.Encoding.CodePages.66qy4qe9aa.wasm",
+        "hash": "sha256-AvvG6WOJo63yfFN+XoZiVD3Rr5EptPm49JoVGfIeiqo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Text.Encoding.Extensions.wasm",
+        "name": "System.Text.Encoding.Extensions.bun8gqptxl.wasm",
+        "hash": "sha256-s7LPtG643q5Q6zfHk8sRvgIHjgWc0fBYayJZutqgmnE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 32336,
+        "virtualPath": "System.Text.Encodings.Web.wasm",
+        "name": "System.Text.Encodings.Web.omf6jwget4.wasm",
+        "hash": "sha256-oIdlhOoghVdd+nFRZ8kZ/ANp03yGlv9h8ofx4GEZlME=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 505936,
+        "virtualPath": "System.Text.Json.wasm",
+        "name": "System.Text.Json.6pwf3dk5m3.wasm",
+        "hash": "sha256-tvW22viFBnbHsIMU6MNSNkzkHRHfYc2NJ1HZOVWlzaI=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 268368,
+        "virtualPath": "System.Text.RegularExpressions.wasm",
+        "name": "System.Text.RegularExpressions.5acwchny54.wasm",
+        "hash": "sha256-LWZzXI3ESxt5jeE+p0IsSoIwUdk24DGvowcceX1JFcI=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 19024,
+        "virtualPath": "System.Threading.Tasks.Parallel.wasm",
+        "name": "System.Threading.Tasks.Parallel.bqu0ve1xb6.wasm",
+        "hash": "sha256-bZ23nU9EuZ2nAQFADNycuWrJj4Sp1qGYb+9QEKELuWM=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Threading.wasm",
+        "name": "System.Threading.4y3bw91kf9.wasm",
+        "hash": "sha256-RCPVbgdAFCGMzKabieC2flF9RN1TtlMOSOGuD2IiLk8=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 10832,
+        "virtualPath": "System.Web.HttpUtility.wasm",
+        "name": "System.Web.HttpUtility.lhohifxkjj.wasm",
+        "hash": "sha256-OZRmc8JZnaRLsQrHcIkl1RAM0bAox1u0oXFq9qAYddc=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4176,
+        "virtualPath": "System.Xml.Linq.wasm",
+        "name": "System.Xml.Linq.6jrwceho2h.wasm",
+        "hash": "sha256-Yue7a3j8L0A300dI+FSbE9aWjzz0C7n1n3cYfwSb/as=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Xml.ReaderWriter.wasm",
+        "name": "System.Xml.ReaderWriter.hcnqxu6vhv.wasm",
+        "hash": "sha256-sRHxQkfdMwMr0nhuMRP7LFJQAoh6ocA6IqIHDTnfiuM=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Xml.XDocument.wasm",
+        "name": "System.Xml.XDocument.7fq3pvy0bp.wasm",
+        "hash": "sha256-faIDkNMMHVioOmDkd9zoB5YPLiLs3ieKYG6heVKY/bI=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.Xml.XmlSerializer.wasm",
+        "name": "System.Xml.XmlSerializer.ta9zdz8typ.wasm",
+        "hash": "sha256-K41p3F23/bTsAv6sy0956oyYzrnuv0YhbEBFrOOfEF8=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 4688,
+        "virtualPath": "System.wasm",
+        "name": "System.n1lgwvdeih.wasm",
+        "hash": "sha256-deV0DUTbY0DlBTfQncbI/Sg+Eb7dON2nXbyolKeyvTM=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 84560,
+        "virtualPath": "OmniFlow.MAF.Agents.wasm",
+        "name": "OmniFlow.MAF.Agents.zo0r3ox290.wasm",
+        "hash": "sha256-vfApO0H1/lzIP6nWlcH/spDtCwr8TeGcSFFTW7PjQak=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 83536,
+        "virtualPath": "OmniFlow.MAF.Agents.Razor.wasm",
+        "name": "OmniFlow.MAF.Agents.Razor.d7u5jndqyz.wasm",
+        "hash": "sha256-KSc0T+0QX/dH9PMNmox5uqEs+V5LZvcIdsq9iCCQd1Q=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 29776,
+        "virtualPath": "OpenExamSuite.Core.wasm",
+        "name": "OpenExamSuite.Core.mdwvkwotp4.wasm",
+        "hash": "sha256-Vnb0nHxeB4aQHcrxqRJuZLRXsCuZyHWJ+QGRtHjW7Sg=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 652368,
+        "virtualPath": "OpenExamSuite.ExamIO.wasm",
+        "name": "OpenExamSuite.ExamIO.qxv7605p6c.wasm",
+        "hash": "sha256-kgwLU8k9sHKngPtWGMYX7/5lDO2AYXeJA/njMyeke80=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 6224,
+        "virtualPath": "OpenExamSuite.Logging.wasm",
+        "name": "OpenExamSuite.Logging.hkcatec2hw.wasm",
+        "hash": "sha256-3yyK9+OqX7L/3lpTrU1grutY1R8+rWrxNbp3E12Ilzo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 12880,
+        "virtualPath": "ProfessionalHub.AI.PortableRuntime.wasm",
+        "name": "ProfessionalHub.AI.PortableRuntime.ekmh2qw0ld.wasm",
+        "hash": "sha256-gokQ4X08OtH7ESF8PBwp4vxqk0saZbEaDCVyX8IgZFo=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 131152,
+        "virtualPath": "ProfessionalHub.Core.wasm",
+        "name": "ProfessionalHub.Core.0cpojzovep.wasm",
+        "hash": "sha256-wMrdF41soCSv8lbbWKD54yh8ZVoEk2pz7WQr18D83eE=",
+        "cache": "force-cache"
+      },
+      {
+        "payloadSize": 1606224,
+        "virtualPath": "ProfessionalHub.wasm",
+        "name": "ProfessionalHub.r7klx92rfl.wasm",
+        "hash": "sha256-aUHR27UUWDOqvmRuYv1FX2r3VMY8pFDZ7Aurbh3pQjo=",
         "cache": "force-cache"
       }
-    ]
+    ],
+    "satelliteResources": {
+      "de": [
+        {
+          "payloadSize": 64080,
+          "virtualPath": "Radzen.Blazor.resources.wasm",
+          "name": "Radzen.Blazor.resources.xiuphokaq2.wasm",
+          "hash": "sha256-yTcz4Q6D9fIw783uPVW2W4nnWBgghGqM8sgrFd7+m4I=",
+          "cache": "force-cache"
+        }
+      ],
+      "es": [
+        {
+          "payloadSize": 63568,
+          "virtualPath": "Radzen.Blazor.resources.wasm",
+          "name": "Radzen.Blazor.resources.4wzkwaa2p8.wasm",
+          "hash": "sha256-tJqpNQDim+QebLdv8vT9lIc/OXKIw/o582HH+baxeFQ=",
+          "cache": "force-cache"
+        }
+      ],
+      "fr": [
+        {
+          "payloadSize": 65104,
+          "virtualPath": "Radzen.Blazor.resources.wasm",
+          "name": "Radzen.Blazor.resources.s7zvwdenka.wasm",
+          "hash": "sha256-CNgrsREpnGxmYQVJuONk9+LGlKVSsY+ND04PGEIPqVU=",
+          "cache": "force-cache"
+        }
+      ],
+      "it": [
+        {
+          "payloadSize": 64080,
+          "virtualPath": "Radzen.Blazor.resources.wasm",
+          "name": "Radzen.Blazor.resources.wqprtzy3lb.wasm",
+          "hash": "sha256-6Lt0ouDEcNXSQw+bXU57m/icAAOnxYH9qXuflWMm01o=",
+          "cache": "force-cache"
+        }
+      ],
+      "ja": [
+        {
+          "payloadSize": 65616,
+          "virtualPath": "Radzen.Blazor.resources.wasm",
+          "name": "Radzen.Blazor.resources.2awasabpio.wasm",
+          "hash": "sha256-FkoEtkd0qfqSK5lraS2DI3MSTRYeg2zvI+TgfXg6Pyk=",
+          "cache": "force-cache"
+        }
+      ]
+    }
   },
   "debugLevel": 0,
-  "linkerEnabled": true,
   "appsettings": [
     "../appsettings.json"
   ],
@@ -689,8 +975,10 @@ var e=!1;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
         "System.Text.Encoding.EnableUnsafeUTF7Encoding": false,
         "System.Text.Json.JsonSerializer.IsReflectionEnabledByDefault": true,
         "System.Threading.Thread.EnableAutoreleasePool": false,
-        "Microsoft.AspNetCore.Components.Endpoints.NavigationManager.DisableThrowNavigationException": false
+        "Microsoft.AspNetCore.Components.Endpoints.NavigationManager.DisableThrowNavigationException": false,
+        "System.Diagnostics.StackTrace.IsLineNumberSupported": false,
+        "System.Runtime.CompilerServices.RuntimeFeature.IsMultithreadingSupported": false
       }
     }
   }
-}/*json-end*/);export{gt as default,ft as dotnet,mt as exit};
+}/*json-end*/);export{po as default,mo as dotnet,go as exit};

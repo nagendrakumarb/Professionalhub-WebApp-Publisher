@@ -3433,3 +3433,8 @@ html[data-theme] .ph-standard-template-tools .ph-finance-upload input {
 /* Optional VS Code-style theme switch: preserve all existing palette tokens while letting users control the outer page canvas. */
 html[data-theme-page-background="false"] body,html[data-theme-page-background="false"] #app{background:#fff!important;background-image:none!important;color:#172b4d!important}
 
+
+
+/* Ensure the shared progress dialog is centred in the browser viewport on every route. */
+body .ph-progress-mask{position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;display:grid!important;place-items:center!important;align-items:initial!important;justify-content:initial!important;padding:20px!important;pointer-events:all!important;z-index:30000!important}
+body .ph-progress-dialog{margin:auto!important;justify-self:center!important;align-self:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;width:min(92vw,360px)!important;max-width:calc(100vw - 40px)!important}

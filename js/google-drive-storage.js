@@ -28,9 +28,9 @@ window.professionalHub.googleDrive = (() => {
                 async close() {
                     if (content === null) content = "";
                     const blob = content instanceof Blob ? content : new Blob([content], { type: mimeFor(this.fileName) });
-                    await this.storage.upload(this.fileId, blob, expectedVersion);
+                    await this.storage.upload(this.fileId, blob, expectedVersion, this.parentId);
                 },
-                storage: this.storage, fileId: this.id, fileName: this.name
+                storage: this.storage, fileId: this.id, fileName: this.name, parentId: this.parentId
             };
         }
     }
@@ -65,6 +65,15 @@ window.professionalHub.googleDrive = (() => {
                     ? new DriveDirectory(this.storage, item.id, item.name)
                     : new DriveFile(this.storage, item)];
         }
+        async entriesPage(pageToken = "", pageSize = 30, minimumModifiedUtc = "") {
+            const page = await this.storage.listChildrenPage(this.id, pageToken, pageSize, minimumModifiedUtc);
+            return {
+                ...page,
+                items: page.items.map(item => [item.name, item.mimeType === FOLDER_MIME
+                    ? new DriveDirectory(this.storage, item.id, item.name)
+                    : new DriveFile(this.storage, { ...item, parentId: this.id })])
+            };
+        }
     }
 
     const storage = {
@@ -82,18 +91,26 @@ window.professionalHub.googleDrive = (() => {
         duplicateFolderWarnings: new Set(),
         childLookupCache: new Map(),
         childListCache: new Map(),
+        childPageCache: new Map(),
         progressReporter: null,
 
         _childKey(parentId, name, mimeType) { return `${parentId}\u0000${name}\u0000${mimeType || "file"}`; },
         _cacheChild(parentId, name, mimeType, value, ttlMs = 5 * 60 * 1000) {
             this.childLookupCache.set(this._childKey(parentId, name, mimeType), { value, expiresAt: Date.now() + ttlMs });
         },
+        _invalidateChildPages(parentId) {
+            const prefix = `${parentId}\u0000`;
+            for (const key of this.childPageCache.keys())
+                if (key.startsWith(prefix)) this.childPageCache.delete(key);
+        },
         _invalidateChild(parentId, name) {
             const prefix = `${parentId}\u0000${name}\u0000`;
-            for (const key of this.childLookupCache.keys()) if (key.startsWith(prefix)) this.childLookupCache.delete(key);
+            for (const key of this.childLookupCache.keys())
+                if (key.startsWith(prefix)) this.childLookupCache.delete(key);
             this.childListCache.delete(parentId);
+            this._invalidateChildPages(parentId);
         },
-        _clearLookupCaches() { this.childLookupCache.clear(); this.childListCache.clear(); },
+        _clearLookupCaches() { this.childLookupCache.clear(); this.childListCache.clear(); this.childPageCache.clear(); },
 
         cacheSessionToken() {
             if (!this.accessToken || !this.signedInSubject || !this.expiresAt) return;
@@ -175,6 +192,21 @@ window.professionalHub.googleDrive = (() => {
             return profile;
         },
 
+        async renewAccessSilently() {
+            if (this.accessToken && Date.now() < this.expiresAt - 60000) return true;
+
+            // Google Identity Services' browser token model requires a user
+            // gesture for each new access token, including after an earlier
+            // consent. A background request from startup cannot reliably renew
+            // an expired token on a static GitHub Pages app.
+            this.accessToken = null;
+            this.expiresAt = 0;
+            this.accountSubject = null;
+            this.clearSessionToken();
+            this.lastAuthorizationError = "Google Drive needs a user-initiated reconnect.";
+            return false;
+        },
+
         async restore(clientId, signedInSubject, folderId, signedInEmail = "") {
             if (!folderId) return null;
             this.clientId = clientId;
@@ -210,6 +242,14 @@ window.professionalHub.googleDrive = (() => {
             } else {
                 this.clearSessionToken();
             }
+
+            // A saved folder mapping is enough to attempt a silent token renewal
+            // at startup. Do not interrupt app startup if Google requires a click;
+            // the existing Data Source Settings action remains the fallback.
+            if (!this.accessToken || Date.now() >= this.expiresAt - 60000) {
+                const renewed = await this.renewAccessSilently();
+                if (!renewed) window.professionalHub.sessionFolder?.notifyAuthorizationRequired?.();
+            }
             return this.root;
         },
 
@@ -235,11 +275,12 @@ window.professionalHub.googleDrive = (() => {
 
         async ensureAccess() {
             if (this.accessToken && Date.now() < this.expiresAt - 60000) return true;
-            this.accessToken = null;
-            this.expiresAt = 0;
-            this.accountSubject = null;
-            this.clearSessionToken();
-            this.lastAuthorizationError = "Google Drive needs a user-initiated reconnect.";
+            const renewed = await this.renewAccessSilently();
+            if (renewed) {
+                window.professionalHub.sessionFolder?.notifyAuthorizationRestored?.();
+                return true;
+            }
+            this.lastAuthorizationError ||= "Google Drive needs a user-initiated reconnect.";
             window.professionalHub.sessionFolder?.notifyAuthorizationRequired?.();
             return false;
         },
@@ -261,9 +302,20 @@ window.professionalHub.googleDrive = (() => {
             if (response.status === 401) {
                 this.accessToken = null; this.expiresAt = 0; this.accountSubject = null;
                 this.clearSessionToken();
-                this.lastAuthorizationError = "Google Drive needs a user-initiated reconnect.";
-                window.professionalHub.sessionFolder?.notifyAuthorizationRequired?.();
-                message = "Google Drive authorization expired. Reconnect Google Drive in Data Source Settings.";
+                const renewed = await this.renewAccessSilently();
+                if (renewed) {
+                    const retryHeaders = new Headers(init.headers || {});
+                    retryHeaders.set("Authorization", `Bearer ${this.accessToken}`);
+                    const retry = await fetch(url, { ...init, headers: retryHeaders });
+                    if (retry.ok) return retry;
+                    message = retry.status === 401
+                        ? "Google Drive authorization is no longer valid. Reconnect Google Drive in Data Source Settings."
+                        : "Google Drive could not complete the request after authorization was renewed.";
+                } else {
+                    this.lastAuthorizationError ||= "Google Drive needs a user-initiated reconnect.";
+                    window.professionalHub.sessionFolder?.notifyAuthorizationRequired?.();
+                    message = "Google Drive needs your permission again. Reconnect it once in Data Source Settings.";
+                }
             } else if (response.status === 403)
                 message = "Google Drive denied access to this folder or file. Reconnect the same Google account in Data Source Settings and allow Drive access.";
             else if (response.status === 404)
@@ -288,6 +340,49 @@ window.professionalHub.googleDrive = (() => {
             } while(pageToken);
             this.childListCache.set(parentId, { items, expiresAt: Date.now() + 15000 });
             return items;
+        },
+
+        // Fetch only the requested Drive page. The listChildren method
+        // remains for operations that genuinely need to traverse a whole folder.
+        async listChildrenPage(parentId, pageToken = "", pageSize = 30, minimumModifiedUtc = "") {
+            const size = Math.max(1, Math.min(1000, Number(pageSize) || 30));
+            const cutoff = Date.parse(minimumModifiedUtc);
+            const cacheKey = `${parentId}\\u0000${pageToken || "first"}\\u0000${size}\\u0000${Number.isFinite(cutoff) ? cutoff : 0}`;
+            const cached = this.childPageCache.get(cacheKey);
+            if (cached && cached.expiresAt > Date.now()) return cached.page;
+
+            const clauses = [`'${parentId}' in parents`, "trashed = false"];
+            if (Number.isFinite(cutoff) && cutoff > 0)
+                clauses.push(`modifiedTime > '${new Date(cutoff).toISOString()}'`);
+            const items = [];
+            let nextPageToken = pageToken || "";
+            // Drive's name-contains operator is not a suffix search. Page the folder
+            // normally and filter canonical YAML filenames client-side. Continue over
+            // non-YAML files until this requested page is full or Drive is exhausted.
+            do {
+                const params = new URLSearchParams({
+                    q: clauses.join(" and "),
+                    pageSize: String(Math.max(1, size - items.length)),
+                    orderBy: "name",
+                    fields: "files(id,name,mimeType,size,modifiedTime),nextPageToken"
+                });
+                if (nextPageToken) params.set("pageToken", nextPageToken);
+                const response = await this.request(`${API}/files?${params.toString()}`);
+                const payload = await response.json();
+                for (const item of payload.files || []) {
+                    if (item.mimeType !== FOLDER_MIME && String(item.name || "").toLowerCase().endsWith(".yaml"))
+                        items.push({ ...item, parentId });
+                }
+                nextPageToken = payload.nextPageToken || "";
+            } while (items.length < size && nextPageToken);
+
+            const page = {
+                items: items.slice(0, size),
+                nextPageToken: nextPageToken || null,
+                hasMore: !!nextPageToken
+            };
+            this.childPageCache.set(cacheKey, { page, expiresAt: Date.now() + 15000 });
+            return page;
         },
 
         async withFolderCreationLock(parentId, name, createOrFind) {
@@ -352,6 +447,7 @@ window.professionalHub.googleDrive = (() => {
                 const created = { ...createdItem, parentId };
                 this._cacheChild(parentId, name, mimeType, created);
                 this.childListCache.delete(parentId);
+                this._invalidateChildPages(parentId);
                 return created;
             });
         },
@@ -380,6 +476,7 @@ window.professionalHub.googleDrive = (() => {
             const created = { ...(await response.json()), parentId };
             this._cacheChild(parentId, name, null, created);
             this.childListCache.delete(parentId);
+            this._invalidateChildPages(parentId);
             return created;
         },
 
@@ -389,7 +486,7 @@ window.professionalHub.googleDrive = (() => {
             return `${meta.version || ""}:${meta.md5Checksum || meta.modifiedTime || ""}`;
         },
 
-        async upload(fileId, blob, expectedVersion = null) {
+        async upload(fileId, blob, expectedVersion = null, parentId = null) {
             if (expectedVersion !== null && await this.canonicalVersion(fileId) !== expectedVersion) {
                 const conflict = new Error("This canonical record changed in Google Drive after checkout. Reload the latest version before saving.");
                 conflict.status = 409;
@@ -398,6 +495,10 @@ window.professionalHub.googleDrive = (() => {
             await this.request(`${UPLOAD}/files/${encodeURIComponent(fileId)}?uploadType=media`, {
                 method: "PATCH", headers: { "Content-Type": blob.type || "application/octet-stream" }, body: blob
             });
+            if (parentId) {
+                this.childListCache.delete(parentId);
+                this._invalidateChildPages(parentId);
+            }
         }
     };
 

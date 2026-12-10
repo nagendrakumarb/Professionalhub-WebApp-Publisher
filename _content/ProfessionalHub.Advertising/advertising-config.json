@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "provider": "GoogleAdSense",
+  "siteApproved": false,
+  "verificationMode": false,
+  "publisherId": "",
+  "ads": { "dashboard": "", "learning": "", "practice": "" }
+}

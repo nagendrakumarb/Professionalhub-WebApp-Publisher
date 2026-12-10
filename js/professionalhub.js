@@ -6,7 +6,40 @@ document.addEventListener("dragstart", event => {
     event.dataTransfer.effectAllowed = "move";
 });
 
-Object.assign(window.professionalHub || {}, {
+window.professionalHub = window.professionalHub || {};
+Object.assign(window.professionalHub, {
+    navigation: {
+        _historyKey: "professionalHub.navigation.history.v1",
+        _readHistory() {
+            try {
+                const value = JSON.parse(sessionStorage.getItem(this._historyKey) || "[]");
+                return Array.isArray(value) ? value.filter(x => typeof x === "string" && x.startsWith("/")) : [];
+            } catch { return []; }
+        },
+        recordCurrent() {
+            const current = window.location.pathname + window.location.search + window.location.hash;
+            const stack = this._readHistory();
+            if (stack[stack.length - 1] !== current) stack.push(current);
+            // Bound the per-tab trail while preserving enough useful navigation.
+            if (stack.length > 100) stack.splice(0, stack.length - 100);
+            try { sessionStorage.setItem(this._historyKey, JSON.stringify(stack)); } catch { }
+        },
+        backOrDashboard() {
+            const current = window.location.pathname + window.location.search + window.location.hash;
+            const stack = this._readHistory();
+            // Ensure the current route is represented before stepping backwards.
+            if (stack[stack.length - 1] !== current) stack.push(current);
+            if (stack.length > 1) {
+                stack.pop();
+                const previous = stack[stack.length - 1];
+                try { sessionStorage.setItem(this._historyKey, JSON.stringify(stack)); } catch { }
+                return previous;
+            }
+            try { sessionStorage.setItem(this._historyKey, JSON.stringify([current])); } catch { }
+            return "/dashboard";
+        }
+    },
+
     viewerPaging: {
         pageSizeKey: "viewerInitialPageSize",
         observers: new Map(),
@@ -20,17 +53,23 @@ Object.assign(window.professionalHub || {}, {
         _observer: null,
         _controls: new Map(),
         _palette: 0,
-        setGuide: function (guide) { this._guide = guide || null; },
+        setGuide: function (guide) { this._guide = guide || null; if (this._observer) this._scan(document); },
         initializeFieldIcons: function () {
-            if (this._observer) { this._scan(document); return; }
-            this._scan(document);
-            this._observer = new MutationObserver(() => {
-                if (this._scanFrame) return;
-                this._scanFrame = requestAnimationFrame(() => { this._scanFrame = 0; this._scan(document); });
-            });
-            this._observer.observe(document.body, { childList: true, subtree: true });
-            window.addEventListener('resize', () => this._positionIcons(), { passive: true });
-            window.addEventListener('scroll', () => this._positionIcons(), { passive: true, capture: true });
+            // Field-by-field auto-generated question marks made dense forms noisy
+            // and duplicated the screen-level and explicitly authored help.
+            // Keep help intentional: retain HelpAssistantTooltip and HelpTip,
+            // but never add a question-mark button to every input/select/textarea.
+            if (this._observer) {
+                this._observer.disconnect();
+                this._observer = null;
+            }
+            if (this._scanFrame) {
+                cancelAnimationFrame(this._scanFrame);
+                this._scanFrame = 0;
+            }
+            for (const control of this._controls.values()) control.icon?.remove();
+            this._controls.clear();
+            document.querySelectorAll('.ph-context-help-button').forEach(icon => icon.remove());
         },
         _scan: function (root) {
             const selector = 'input:not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]),select,textarea,.ph-radzen-sheet';
@@ -40,8 +79,7 @@ Object.assign(window.professionalHub || {}, {
             candidates.forEach(target => {
                 if (target.closest('.ph-help-anchor,.ph-page-help-anchor,.ph-context-help-popover,.rz-spreadsheet,[hidden]')) return;
                 const field = this._field(target);
-                if (!field || this._controls.has(field.host)) return;
-                if (!this._guideMatch(field.label)) return;
+                if (!field || this._controls.has(target)) return;
                 if (field.host.querySelector?.('.ph-help-anchor')) return;
                 const rect = field.host.getBoundingClientRect();
                 if (!rect.width || !rect.height) return;
@@ -55,10 +93,10 @@ Object.assign(window.professionalHub || {}, {
                 icon.addEventListener('pointerdown', event => { event.preventDefault(); event.stopPropagation(); });
                 icon.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); this._show(target, icon, label); });
                 document.body.appendChild(icon);
-                this._controls.set(host, { target, icon, label, host });
+                this._controls.set(target, { target, icon, label, host });
             });
-            for (const [host, control] of this._controls) {
-                if (!host.isConnected || !this._guideMatch(control.label)) { control.icon.remove(); this._controls.delete(host); }
+            for (const [target, control] of this._controls) {
+                if (!target.isConnected || !control.host.isConnected) { control.icon.remove(); this._controls.delete(target); }
             }
             this._positionIcons();
         },
@@ -74,18 +112,20 @@ Object.assign(window.professionalHub || {}, {
         _field: function (target) {
             if (target.matches('.ph-radzen-sheet')) return { label: target.closest('section,article')?.querySelector('h1,h2,h3')?.textContent?.trim() || 'Spreadsheet', host: target };
             const aria = target.getAttribute('aria-label');
+            const labelledBy = (target.getAttribute('aria-labelledby') || '').split(/\s+/).map(id => document.getElementById(id)?.innerText || '').filter(Boolean).join(' ');
             const id = target.id;
             const labelElement = (id && document.querySelector(`label[for="${CSS.escape(id)}"]`)) || target.closest('label');
-            const group = target.closest('.ph-config-field,.ph-form-field,.ph-directory-form label,.ph-vault-form label,.ph-form-group,.ph-field,.ph-config-label-row');
-            const host = group || labelElement;
+            const group = target.closest('.ph-config-field,.ph-form-field,.ph-directory-form label,.ph-vault-form label,.ph-form-group,.ph-field,.ph-config-label-row,fieldset');
+            const previousLabel = target.previousElementSibling?.matches('label') ? target.previousElementSibling : null;
+            const host = group || labelElement || previousLabel || target.parentElement;
             if (!host) return null;
-            const text = aria || host.querySelector('legend,label')?.innerText || labelElement?.innerText || target.getAttribute('placeholder') || target.name || target.type || 'Field';
+            const text = aria || labelledBy || labelElement?.innerText || group?.querySelector('legend,label')?.innerText || previousLabel?.innerText || target.getAttribute('placeholder') || target.getAttribute('data-label') || target.name || target.type || 'Field';
             return { label: String(text).replace(/\s+/g, ' ').trim().slice(0, 110), host };
         },
         _positionIcons: function () {
-            for (const { host, icon } of this._controls.values()) {
-                if (!host.isConnected) continue;
-                const rect = host.getBoundingClientRect();
+            for (const { target, icon } of this._controls.values()) {
+                if (!target.isConnected) continue;
+                const rect = target.getBoundingClientRect();
                 if (!rect.width || !rect.height) { icon.style.display = 'none'; continue; }
                 icon.style.display = 'grid';
                 const left = Math.max(4, Math.min(rect.right - 23, window.innerWidth - 28));
@@ -253,7 +293,15 @@ Object.assign(window.professionalHub || {}, {
     // ---------------------------------------------------------------------------
     jobLedger: {
         fileName: "applied-jobs.yaml",
-        async records() { return await window.professionalHub.sessionFolder.readYaml(this.fileName).then(raw => raw ? JSON.parse(raw) : []); },
+        async records() {
+            const records=[];let offset=0;
+            while(true){
+                const page=await window.professionalHub.sessionFolder.readCanonicalCollectionPage(this.fileName,offset,100);
+                records.push(...(page.items||[]));
+                offset+=(page.items||[]).length;
+                if(!page.hasMore||!(page.items||[]).length)return records;
+            }
+        },
         async getState() {
             const s = await window.professionalHub.sessionFolder.status();
             return { supported:s.supported, configured:s.mapped, permissionGranted:s.permissionGranted,
@@ -270,23 +318,32 @@ Object.assign(window.professionalHub || {}, {
         },
         async listPage(offset=0,limit=30) { const page=await window.professionalHub.sessionFolder.readCanonicalCollectionPage(this.fileName,offset,limit);return {items:(page.items||[]).map(r=>({fingerprint:r.fingerprint||"",providerJobId:r.providerJobId||"",title:r.title||"",company:r.company||"",location:r.location||"",url:r.url||"",source:r.source||"",postedAt:r.postedAt||"",postedDate:r.postedDate||"",skills:r.skills||[],status:r.status||"",recordedAt:r.recordedAt||"",hasResume:!!r.resumeBase64,resumeFileName:r.resumeFileName||""})),total:page.total||0,hasMore:Boolean(page.hasMore)}; },
         async getResume(postedDate,fingerprint) {
-            const r=(await this.records()).find(x=>x.fingerprint===fingerprint);
+            const r=await window.professionalHub.sessionFolder.readCanonicalCollectionItem(this.fileName,fingerprint);
             if(!r?.resumeBase64) throw new Error("No tailored resume is stored for this job.");
             return {fileName:r.resumeFileName||"Job-Tailored-Resume.docx",base64:r.resumeBase64};
         },
         async save(records) {
             const incoming=Array.isArray(records)?records:[records].filter(Boolean);
             if(!incoming.length) throw new Error("No valid job records were supplied for saving.");
-            const all=await this.records(), byId=new Map(all.map(x=>[x.fingerprint,x])); let saved=0,updated=0;
-            for(const r of incoming){ if(byId.has(r.fingerprint)) updated++; else saved++; byId.set(r.fingerprint,{...byId.get(r.fingerprint),...r}); }
-            const next=[...byId.values()];
-            await window.professionalHub.sessionFolder.writeYaml(this.fileName,JSON.stringify(next));
-            return {saved,updated,total:next.length,message:`${saved} job(s) saved and ${updated} updated in ${this.fileName}.`};
+            let saved=0,updated=0;
+            for(const r of incoming){
+                const prior=await window.professionalHub.sessionFolder.readCanonicalCollectionItem(this.fileName,r.fingerprint);
+                if(prior)updated++;else saved++;
+                await window.professionalHub.sessionFolder.writeCanonicalCollectionItem(this.fileName,{...prior,...r});
+            }
+            const countPage=await window.professionalHub.sessionFolder.readCanonicalCollectionPage(this.fileName,0,1);
+            const total=countPage.total??(saved+updated);
+            return {saved,updated,total,message:`${saved} job(s) saved and ${updated} updated in ${this.fileName}.`};
         },
         async updateStatus(fingerprints,status) {
-            const wanted=new Set(fingerprints||[]), all=await this.records(); let updated=0;
-            for(const r of all) if(wanted.has(r.fingerprint)&&r.status!==status){r.status=status;r.recordedAt=new Date().toISOString();updated++;}
-            await window.professionalHub.sessionFolder.writeYaml(this.fileName,JSON.stringify(all));
+            const wanted=[...new Set(fingerprints||[])];let updated=0;
+            for(const fingerprint of wanted){
+                const record=await window.professionalHub.sessionFolder.readCanonicalCollectionItem(this.fileName,fingerprint);
+                if(!record||record.status===status)continue;
+                record.status=status;record.recordedAt=new Date().toISOString();
+                await window.professionalHub.sessionFolder.writeCanonicalCollectionItem(this.fileName,record);
+                updated++;
+            }
             return {saved:0,updated,total:updated,message:`${updated} record(s) set to ${status}.`};
         },
         async exportPortable() { const records=await this.records(); return {records,documents:Object.fromEntries(records.filter(r=>r.resumeBase64).map(r=>[r.fingerprint,{fileName:r.resumeFileName||"Job-Tailored-Resume.docx",base64:r.resumeBase64}]))}; },
@@ -319,6 +376,14 @@ Object.assign(window.professionalHub || {}, {
         pageSizeKey: "taskViewerPageSize",
         runtimeId: crypto.randomUUID(),
         async _read() { const value=await window.professionalHub.browserState.get(this.key);return Array.isArray(value)?value:[]; },
+        async _readOne(id) { return await window.professionalHub.sessionFolder.readCanonicalCollectionItem("background-tasks.yaml",id); },
+        async _writeOne(task) {
+            await window.professionalHub.sessionFolder.writeCanonicalCollectionItem("background-tasks.yaml",task);
+            const cache=window.professionalHub.browserState._cache.get(this.key);
+            if(Array.isArray(cache)){const index=cache.findIndex(x=>x.id===task.id);if(index>=0)cache[index]=this._clone(task);else cache.unshift(this._clone(task));}
+            window.dispatchEvent(new CustomEvent("ph-task-change",{detail:{id:task.id,status:task.status,updatedUtc:task.updatedUtc}}));
+        },
+        _clone(value) { return JSON.parse(JSON.stringify(value)); },
         async _write(items) {
             const saved = items.slice(0, 200);
             const resultItems = saved.filter(x => x.resultText).sort((a,b) => (b.updatedUtc || "").localeCompare(a.updatedUtc || ""));
@@ -330,14 +395,60 @@ Object.assign(window.professionalHub || {}, {
         async setPageSize(size) { const value=Number(size);if(![10,20,30,50].includes(value))throw new Error("Choose a supported initial task count.");await window.professionalHub.browserState.update("preferences",p=>({...p,[this.pageSizeKey]:value}));return value; },
         async setRetentionDays(days) { const value=Number(days);if(![1,3,7,14,30].includes(value))throw new Error("Choose a supported history duration.");await window.professionalHub.browserState.update("preferences",p=>({...p,[this.retentionKey]:value}));await this.list();return value; },
         async _purge(items) { const cutoff=Date.now()-(await this.retentionDays())*86400000;return items.filter(x=>x.status==="Running"||Date.parse(x.updatedUtc||x.startedUtc)>=cutoff); },
+        _changeHandler: null,
+        _scrollObserver: null,
+        _scrollSentinel: null,
+        attach(bridge) {
+            this.detach();
+            this._changeHandler=()=>bridge?.invokeMethodAsync("OnTasksChanged").catch(()=>{});
+            window.addEventListener("ph-task-change",this._changeHandler);
+            return true;
+        },
+        detach() { if(this._changeHandler)window.removeEventListener("ph-task-change",this._changeHandler);this._changeHandler=null; },
+        attachScrollLoader(bridge) {
+            const sentinel = document.getElementById("ph-task-center-scroll-sentinel");
+            if (!sentinel || typeof IntersectionObserver === "undefined") {
+                this.detachScrollLoader();
+                return false;
+            }
+            if (this._scrollObserver && this._scrollSentinel === sentinel) return true;
+            this.detachScrollLoader();
+            const owner = this;
+            let requestPending = false;
+            const requestMore = () => {
+                if (requestPending || owner._scrollSentinel !== sentinel) return;
+                requestPending = true;
+                Promise.resolve(bridge?.invokeMethodAsync("OnLoadMoreRequested"))
+                    .then(() => {
+                        if (owner._scrollSentinel !== sentinel || document.getElementById("ph-task-center-scroll-sentinel") !== sentinel) return;
+                        const bounds = sentinel.getBoundingClientRect();
+                        if (bounds.top <= window.innerHeight + 280 && bounds.bottom >= -280)
+                            window.setTimeout(requestMore, 140);
+                    })
+                    .catch(() => {})
+                    .finally(() => { requestPending = false; });
+            };
+            this._scrollSentinel = sentinel;
+            this._scrollObserver = new IntersectionObserver(entries => {
+                if (entries.some(entry => entry.isIntersecting)) requestMore();
+            }, { rootMargin: "280px 0px" });
+            this._scrollObserver.observe(sentinel);
+            return true;
+        },
+        detachScrollLoader() {
+            this._scrollObserver?.disconnect();
+            this._scrollObserver = null;
+            this._scrollSentinel = null;
+        },
         async initialize() { return await this.listPage(0,await this.pageSize()); },
         async list() { const previous=await this._read(),items=await this._purge(previous);if(items.length!==previous.length)await this._write(items);return items.sort((a,b)=>(b.startedUtc||"").localeCompare(a.startedUtc||"")).map(({resultText,...item})=>({...item,hasResult:Boolean(resultText)})); },
-        async listPage(offset=0, limit=30) { const days=await this.retentionDays(),cutoff=new Date(Date.now()-days*86400000).toISOString(),page=await window.professionalHub.sessionFolder.readCanonicalCollectionPage("background-tasks.yaml",offset,limit,cutoff);const items=(page.items||[]).map(({resultText,...item})=>({...item,hasResult:Boolean(resultText),...(item.status==="Running"&&item.runtimeId!==this.runtimeId?{status:"Interrupted",message:"The app closed before this task finished. Local processing stopped with the browser."}:{})}));return {items,total:page.total||0,hasMore:Boolean(page.hasMore)}; },
-        async start(title,fileName,handoff) { const items=await this._purge(await this._read());const task={id:crypto.randomUUID(),runtimeId:this.runtimeId,kind:handoff?.kind||"OCR",module:handoff?.module||"",draftText:String(handoff?.draftText||"").slice(0,100000),title:title||"Background task",fileName:fileName||"",destination:handoff?.destination||"income-expenses",useTemplate:Boolean(handoff?.useTemplate),status:"Running",progress:0,message:"Submitted to Task Center…",startedUtc:new Date().toISOString(),updatedUtc:new Date().toISOString()};items.unshift(task);await this._write(items);return task.id; },
-        async update(id,message,progress) { const items=await this._read(),task=items.find(x=>x.id===id);if(task){task.message=message;if(Number.isFinite(Number(progress)))task.progress=Math.max(0,Math.min(100,Number(progress)));task.updatedUtc=new Date().toISOString();await this._write(items);} },
-        async updateDraft(id,draftText) { const items=await this._read(),task=items.find(x=>x.id===id);if(task){task.draftText=String(draftText||"").slice(0,100000);task.updatedUtc=new Date().toISOString();await this._write(items);} },
-        async finish(id,status,message,resultText) { const items=await this._read(),task=items.find(x=>x.id===id);if(task){task.status=status;task.progress=status==="Completed"?100:task.progress;task.message=message;if(typeof resultText==="string"&&resultText.trim())task.resultText=resultText.slice(0,100000);task.updatedUtc=new Date().toISOString();await this._write(items);} },
-        async get(id) { return (await this._read()).find(x=>x.id===id)||null; },
+        async listPage(offset=0, limit=30) { const days=await this.retentionDays(),cutoff=new Date(Date.now()-days*86400000).toISOString(),page=await window.professionalHub.sessionFolder.readCanonicalCollectionPage("background-tasks.yaml",offset,limit,cutoff);const items=(page.items||[]).map(({resultText,...item})=>({...item,hasResult:Boolean(resultText),...(item.status==="Running"&&item.runtimeId!==this.runtimeId?{status:"Interrupted",message:"The app closed before this task finished. Local processing stopped with the browser."}:{})}));return {items,total:page.total??null,hasMore:Boolean(page.hasMore)}; },
+        async start(title,fileName,handoff) { const now=new Date().toISOString(),task={id:crypto.randomUUID(),runtimeId:this.runtimeId,kind:handoff?.kind||"OCR",module:handoff?.module||"",mode:handoff?.mode||"",tolerance:handoff?.tolerance||"",sourceType:handoff?.sourceType||"",sourceFileName:handoff?.sourceFileName||"",draftText:String(handoff?.draftText||"").slice(0,100000),title:title||"Background task",fileName:fileName||"",destination:handoff?.destination||"income-expenses",useTemplate:Boolean(handoff?.useTemplate),status:"Running",progress:0,message:"Submitted to Task Center…",startedUtc:now,updatedUtc:now};await this._writeOne(task);return task.id; },
+        async update(id,message,progress) { const task=await this._readOne(id);if(task){task.message=message;if(Number.isFinite(Number(progress)))task.progress=Math.max(0,Math.min(100,Number(progress)));task.updatedUtc=new Date().toISOString();await this._writeOne(task);} },
+        async updateDraft(id,draftText) { const task=await this._readOne(id);if(task){task.draftText=String(draftText||"").slice(0,100000);task.updatedUtc=new Date().toISOString();await this._writeOne(task);} },
+        async updateResult(id,resultText) { const task=await this._readOne(id);if(task){task.resultText=String(resultText||"").slice(0,100000);task.updatedUtc=new Date().toISOString();await this._writeOne(task);} },
+        async finish(id,status,message,resultText) { const task=await this._readOne(id);if(task){task.status=status;task.progress=status==="Completed"?100:task.progress;task.message=message;if(typeof resultText==="string"&&resultText.trim())task.resultText=resultText.slice(0,100000);task.updatedUtc=new Date().toISOString();await this._writeOne(task);} },
+        async get(id) { return await this._readOne(id); },
         async clearHistory() { await this._write((await this._read()).filter(x=>x.status==="Running")); }
     },
     reminderHistory: {
@@ -669,7 +780,101 @@ Object.assign(window.professionalHub || {}, {
             } catch (error) { return failed(error); }
         }
     },
+    recordFocus: {
+        async focus(recordId) {
+            const targetId = String(recordId || "").trim();
+            if (!targetId) return false;
+            const locate = () => {
+                const keyed = document.getElementById("record-" + targetId) || document.getElementById("reminder-" + targetId);
+                if (keyed && keyed.getClientRects().length) {
+                    keyed.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+                    keyed.classList.add("ph-record-focus");
+                    window.setTimeout(() => keyed.classList.remove("ph-record-focus"), 4500);
+                    return true;
+                }
+                const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+                let node;
+                while ((node = walker.nextNode())) {
+                    if ((node.nodeValue || "").trim() !== targetId) continue;
+                    const cell = node.parentElement;
+                    if (!cell || !cell.getClientRects().length) continue;
+                    const row = cell.closest('[role="row"],tr') || cell;
+                    row.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+                    row.classList.add("ph-record-focus");
+                    window.setTimeout(() => row.classList.remove("ph-record-focus"), 4500);
+                    return true;
+                }
+                return false;
+            };
+            for (let attempt = 0; attempt < 20; attempt++) {
+                if (locate()) return true;
+                await new Promise(resolve => window.setTimeout(resolve, 400));
+            }
+            window.professionalHub?.toast?.show("The requested record is not in the currently loaded list. Load more records or use the specialist search.", "warning");
+            return false;
+        }
+    },
     toast: {
+        // Toast placement is configurable here. Supported values:
+        // "top-right" (default), "top-left", "top-center",
+        // "bottom-right", "bottom-left", "bottom-center".
+        // Keep the value in sync with the supported CSS position classes.
+        configuration: {
+            position: "top-right"
+        },
+        _observer: null,
+        _feedbackSelector: ".ph-action-feedback,.ph-payment-feedback,.ph-sticky-status,.ph-task-center-error,.ph-task-inline-feedback,.ph-finance-import-status.error,.alert.alert-danger,[role=\"alert\"],.ph-error-banner,.ph-notice-error,#blazor-error-ui",
+        _knownPersistentMessages: [
+            "Your overview could not load from the selected data source. Check Data Source Settings, then try again."
+        ],
+        _publishKnownMessage: function (root) {
+            if (!(root instanceof Element) || root.closest(".ph-toast-host")) return false;
+            const normalize = value => String(value || "").replace(/\s+/g, " ").trim();
+            const candidates = [root, ...root.querySelectorAll("*")];
+            for (const message of this._knownPersistentMessages) {
+                const target = candidates.find(element => normalize(element.innerText || element.textContent) === message);
+                if (!target) continue;
+                this.show(message, "error");
+                target.remove();
+                return true;
+            }
+            return false;
+        },
+        attach: function () {
+            if (this._observer || !document.body) return;
+            const publish = element => {
+                if (!(element instanceof Element) || !element.matches(this._feedbackSelector)) return;
+                // Never re-process the toast we just created: toast errors themselves use role=alert.
+                if (element.closest(".ph-toast-host")) return;
+                if (element.id === "blazor-error-ui" && getComputedStyle(element).display === "none") return;
+                const message = (element.innerText || element.textContent || "").trim();
+                if (!message || element.dataset.phToastMessage === message) return;
+                element.dataset.phToastMessage = message;
+                const type = element.matches(".error,.alert-danger,.ph-task-center-error") ? "error"
+                    : element.matches(".warning") ? "warning"
+                    : element.matches(".success") ? "success" : "info";
+                this.show(message, type);
+                element.remove();
+            };
+            const scan = node => {
+                if (!(node instanceof Element) || node.closest(".ph-toast-host")) return;
+                if (this._publishKnownMessage(node)) return;
+                publish(node);
+                node.querySelectorAll(this._feedbackSelector).forEach(publish);
+                // Catch registered legacy messages even when they have no alert role or class.
+                this._publishKnownMessage(node);
+            };
+            document.querySelectorAll(this._feedbackSelector).forEach(publish);
+            this._publishKnownMessage(document.body);
+            this._observer = new MutationObserver(records => {
+                for (const record of records) {
+                    if (record.type === "characterData") scan(record.target.parentElement);
+                    if (record.type === "attributes" && record.target instanceof Element) scan(record.target);
+                    for (const node of record.addedNodes) scan(node);
+                }
+            });
+            this._observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class", "style", "hidden"] });
+        },
         show: function (message, type) {
             const allowed = ["success", "error", "warning", "info"];
             type = allowed.includes(type) ? type : "info";
@@ -679,23 +884,21 @@ Object.assign(window.professionalHub || {}, {
                 host.className = "ph-toast-host"; host.setAttribute("aria-live", "polite"); host.setAttribute("aria-atomic", "false");
                 document.body.appendChild(host);
             }
-            const updatePosition = () => {
-                const header = document.querySelector(".site-header");
-                const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
-                host.style.setProperty("--ph-toast-top", `${Math.max(16, Math.ceil(headerBottom + 12))}px`);
-            };
-            updatePosition();
-            if (!host._positionListenersAttached) {
-                window.addEventListener("resize", updatePosition, { passive: true });
-                window.addEventListener("scroll", updatePosition, { passive: true });
-                host._positionListenersAttached = true;
-            }
+            const positions = ["top-right", "top-left", "top-center", "bottom-right", "bottom-left", "bottom-center"];
+            const configuredPosition = positions.includes(this.configuration?.position) ? this.configuration.position : "top-right";
+            host.className = "ph-toast-host ph-toast-host-" + configuredPosition;
             const toast = document.createElement("section"); toast.className = "ph-toast ph-toast-" + type; toast.style.setProperty("--ph-toast-tone", ({ success: "#16864b", error: "#c62828", warning: "#a86400", info: "#2878d0" })[type]); toast.setAttribute("role", type === "error" ? "alert" : "status"); toast.setAttribute("aria-atomic", "true");
             const icon = document.createElement("span"); icon.className = "ph-toast-icon"; icon.setAttribute("aria-hidden", "true"); icon.textContent = ({ success: "✓", error: "!", warning: "!", info: "i" })[type];
             const content = document.createElement("div"); content.className = "ph-toast-content";
             const title = document.createElement("strong"); title.className = "ph-toast-title"; title.textContent = type === "error" && String(message || "").toLowerCase().includes("google drive") ? "Google Drive connection failed" : ({ success: "Completed", error: "Action needs attention", warning: "Please check", info: "Professional Hub" })[type];
             const text = document.createElement("span"); text.className = "ph-toast-text"; text.textContent = String(message || "");
             content.append(title, text);
+            if (type === "error" && String(message || "").toLowerCase().includes("unexpected error occurred")) {
+                const reload = document.createElement("button");
+                reload.type = "button"; reload.className = "ph-toast-action"; reload.textContent = "Reload page";
+                reload.addEventListener("click", () => window.location.reload());
+                content.append(reload);
+            }
             const close = document.createElement("button"); close.type = "button"; close.className = "ph-toast-close"; close.setAttribute("aria-label", "Dismiss notification"); close.textContent = "×";
             const progress = document.createElement("span"); progress.className = "ph-toast-progress";
             toast.append(icon, content, close, progress); host.prepend(toast);
@@ -961,41 +1164,32 @@ Object.assign(window.professionalHub || {}, {
         }
     },
     theme: {
-        apply: function (value, accent, applyToPageBackground = true) {
-            const themes = new Set(["light", "dark", "high-contrast", "dracula", "nord", "monokai", "one-dark", "solarized-light", "solarized-dark", "github-light", "github-dark", "tokyo-night", "catppuccin-mocha", "catppuccin-latte", "gruvbox-dark", "gruvbox-light", "rose-pine", "abyss", "quiet-light", "cobalt2"]);
-            const accents = { teal: "#147d72", blue: "#2878d0", violet: "#7957c8", purple: "#9b59b6", cyan: "#0891b2", green: "#17834b", lime: "#65a30d", yellow: "#ca8a04", orange: "#ea580c", red: "#dc2626", pink: "#db2777", rose: "#e11d48" };
+        apply: function (value, accent, foreground, background, applyFullBackground) {
+            const themes = new Set(["light","dark","high-contrast","dracula","nord","monokai","one-dark","solarized-light","solarized-dark","github-light","github-dark","tokyo-night","catppuccin-mocha","catppuccin-latte","gruvbox-dark","gruvbox-light","rose-pine","abyss","quiet-light","cobalt2"]);
+            const accents = { teal:"#147d72", blue:"#2878d0", violet:"#7957c8", purple:"#9b59b6", cyan:"#0891b2", green:"#17834b", lime:"#65a30d", yellow:"#ca8a04", orange:"#ea580c", red:"#dc2626", pink:"#db2777", rose:"#e11d48" };
             const root = document.documentElement;
-            const selectedAccent = accents[accent] || accents.teal;
-            const hex = selectedAccent.replace("#", "");
-            const rgb = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
-            const luminance = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
-            const whiteContrast = 1.05 / (luminance + .05);
-            const darkContrast = (luminance + .05) / .05;
-            const accentForeground = whiteContrast >= darkContrast ? "#ffffff" : "#111827";
             root.dataset.theme = themes.has(value) ? value : "light";
-            root.dataset.themePageBackground = applyToPageBackground === false ? "false" : "true";
             const palette = getComputedStyle(root);
-            const page = palette.getPropertyValue("--ph-page").trim() || "#f5f8fc";
             const surface = palette.getPropertyValue("--ph-surface").trim() || "#ffffff";
+            const page = palette.getPropertyValue("--ph-page").trim() || "#f5f8fc";
             const text = palette.getPropertyValue("--ph-text").trim() || "#172b4d";
             const muted = palette.getPropertyValue("--ph-muted").trim() || "#64748b";
             const border = palette.getPropertyValue("--ph-border").trim() || "#d7e0ea";
+            const selectedAccent = accents[accent] || accents.teal;
+            const validColor = color => /^#[0-9a-f]{6}$/i.test(color || "");
             root.style.setProperty("--ph-user-accent", selectedAccent);
-            root.style.setProperty("--ph-page", page);
-            root.style.setProperty("--ph-workbench", page);
-            root.style.setProperty("--ph-surface", surface);
-            root.style.setProperty("--ph-panel", surface);
-            root.style.setProperty("--ph-text", text);
+            root.style.setProperty("--ph-link", selectedAccent);
+            root.style.setProperty("--ph-focus", selectedAccent);
+            root.style.setProperty("--ph-surface", validColor(background) ? background : surface);
+            root.style.setProperty("--ph-panel", validColor(background) ? background : surface);
+            root.style.setProperty("--ph-text", validColor(foreground) ? foreground : text);
             root.style.setProperty("--ph-muted", muted);
             root.style.setProperty("--ph-border", border);
-            root.style.setProperty("--ph-button", selectedAccent);
-            root.style.setProperty("--ph-link", selectedAccent);
-            root.style.setProperty("--ph-danger", "#b42318");
-            root.style.setProperty("--ph-danger-text", "#ffffff");
-            root.style.setProperty("--ph-accent-foreground", accentForeground);
-            root.style.setProperty("--ph-button-text", accentForeground);
-            root.style.setProperty("--ph-focus", selectedAccent);
-            root.style.colorScheme = ["light", "solarized-light", "github-light", "catppuccin-latte", "gruvbox-light", "quiet-light"].includes(root.dataset.theme) ? "light" : "dark";
+            root.style.setProperty("--ph-user-foreground", validColor(foreground) ? foreground : text);
+            root.style.setProperty("--ph-user-background", validColor(background) ? background : surface);
+            root.dataset.userFullBackground = applyFullBackground ? "true" : "false";
+            root.style.setProperty("--ph-page-user", applyFullBackground && validColor(background) ? background : page);
+            root.style.colorScheme = /light/.test(value) && !/dark/.test(value) ? "light" : "dark";
             return true;
         }
     }

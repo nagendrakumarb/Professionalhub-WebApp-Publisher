@@ -8,27 +8,88 @@ export async function printCertificate(certificate) {
     const escape = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     })[ch]);
-    const popup = window.open('', '_blank', 'width=900,height=700');
+    const date = value => {
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? 'Date unavailable' : parsed.toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' });
+    };
+    const popup = window.open('', '_blank', 'width=1100,height=820');
     if (!popup) throw new Error('Allow pop-ups to print your certificate.');
-    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Professional Hub Achievement</title>
+    const photoDataUrl = typeof certificate.photoDataUrl === 'string'
+        && (/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+=*$/.test(certificate.photoDataUrl) || /^https:\/\/[^\s\"'<>]+$/.test(certificate.photoDataUrl))
+        ? certificate.photoDataUrl : '';
+    const candidateInitials = String(certificate.candidateName || 'Candidate')
+        .trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0].toUpperCase()).join('') || 'C';
+    popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(certificate.examTitle || 'Exam Achievement')} - ${escape(certificate.candidateName || 'Candidate')} - Professional Hub</title>
 <style>
-@page{size:landscape;margin:12mm}*{box-sizing:border-box}body{margin:0;background:#f3f7fa;color:#17324d;font-family:Arial,Helvetica,sans-serif}
-.sheet{position:relative;display:grid;grid-template-columns:34% 1fr;align-items:center;gap:10mm;min-height:180mm;padding:16mm 18mm;border:1px solid #cfdae4;border-radius:8mm;background:linear-gradient(145deg,#fff,#f8fbfc);overflow:hidden}
-.topline{position:absolute;top:0;left:0;right:0;height:5mm;background:linear-gradient(90deg,#087f75,#173f5b,#d9b86e)}
-.badge{width:min(68mm,100%);margin:auto;filter:drop-shadow(0 5mm 5mm #15344b26)}.badge svg{display:block;width:100%;height:auto}
-.eyebrow{margin:0 0 4mm;color:#087f75;font-size:10pt;font-weight:800;letter-spacing:2pt}.issuer{margin:0 0 7mm;color:#708394;font-size:11pt}.issuer strong{color:#31566c}
-h1{margin:0;color:#17324d;font:700 27pt/1.15 Georgia,'Times New Roman',serif}.candidate{display:flex;align-items:center;gap:5mm;margin:8mm 0 2mm}.candidate img{width:20mm;height:20mm;border-radius:50%;border:1px solid #cfdae4;object-fit:cover}.name{font:700 22pt Georgia,'Times New Roman',serif}.completed{color:#60768a;font-size:11pt}
-.facts{display:grid;grid-template-columns:1fr 1fr 1.5fr;margin-top:10mm;border-block:1px solid #dce5ec}.facts div{padding:5mm 3mm}.facts div+div{border-left:1px solid #dce5ec}.label{display:block;margin-bottom:2mm;color:#8797a4;font-size:8pt;font-weight:800;letter-spacing:1pt}.value{color:#087f75;font-size:15pt;font-weight:800}.code{font-size:10pt;color:#17324d;overflow-wrap:anywhere}
-.fine{position:absolute;left:18mm;right:18mm;bottom:7mm;display:flex;justify-content:space-between;gap:6mm;color:#708394;font-size:8pt}.disclosure{position:absolute;left:18mm;right:18mm;bottom:1mm;color:#82919d;font-size:7pt}
-@media(max-width:700px){.sheet{grid-template-columns:1fr;min-height:auto;padding:12mm}.badge{width:45mm}.facts{grid-template-columns:1fr}.facts div+div{border-left:0;border-top:1px solid #dce5ec}.fine,.disclosure{position:static;margin-top:5mm}}
-</style></head><body><section class="sheet"><div class="topline"></div>
-<div class="badge"><svg viewBox="0 0 260 300" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0e8278"/><stop offset="1" stop-color="#17405c"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f2d394"/><stop offset="1" stop-color="#d5a950"/></linearGradient></defs><path d="M130 8 240 48v98c0 62-43 113-110 146C63 259 20 208 20 146V48Z" fill="url(#r)"/><path d="M130 20 228 55v91c0 54-37 99-98 130-61-31-98-76-98-130V55Z" fill="url(#g)" stroke="#fff" stroke-opacity=".72" stroke-width="2"/><circle cx="130" cy="91" r="33" fill="#fff" fill-opacity=".12" stroke="#e9cf92" stroke-width="2"/><path d="m115 91 10 10 21-23" fill="none" stroke="#f4d99e" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"/><text x="130" y="157" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2">PROFESSIONAL HUB</text><text x="130" y="184" text-anchor="middle" fill="#f6e5bf" font-family="Georgia,serif" font-size="18" font-weight="700">EXAM ACHIEVEMENT</text><text x="130" y="209" text-anchor="middle" fill="#d7e8ed" font-family="Arial,sans-serif" font-size="11" letter-spacing="1.5">PERSONAL RECORD</text></svg></div>
-<div><p class="eyebrow">PERSONAL EXAM ACHIEVEMENT</p><p class="issuer">Issued by <strong>Professional Hub · Open Exam Suite</strong></p><h1>${escape(certificate.examTitle)}</h1><div class="candidate">${certificate.photoDataUrl ? `<img src="${escape(certificate.photoDataUrl)}" alt="Candidate profile photo">` : ''}<span class="name">${escape(certificate.candidateName)}</span></div><div class="completed">Successfully passed · ${escape(new Date(certificate.completedUtc).toLocaleDateString())}</div><div class="facts"><div><span class="label">RESULT</span><strong class="value">${escape(certificate.percent)}%</strong></div><div><span class="label">EXAM VERSION</span><strong class="code">${escape(certificate.examVersion)}</strong></div><div><span class="label">CERTIFICATE NUMBER</span><strong class="code">${escape(certificate.certificateNumber)}</strong></div></div></div>
-<div class="fine"><span>Achievement recorded: ${escape(new Date(certificate.completedUtc).toLocaleDateString())}</span><span>Exam code: ${escape(certificate.examCode)}</span></div><div class="disclosure">Personal achievement record from Professional Hub; not a third-party certification or independently verified credential.</div>
-</section><script>window.onload=()=>window.print();</script></body></html>`);
+@page{size:A4 landscape;margin:8mm}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:#142b45;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{padding:0;background:#e9edf1}
+.certificate{position:relative;width:281mm;height:194mm;margin:0 auto;padding:13mm 17mm 12mm;background:linear-gradient(135deg,#fff 0%,#fffdf8 54%,#f8f5ec 100%);border:1.4mm solid #b8944d;outline:1px solid #17344f;outline-offset:-4mm;overflow:hidden;text-align:center}
+.certificate:before{content:"";position:absolute;inset:5mm;border:1px solid #d8c391;pointer-events:none}
+.certificate:after{content:"";position:absolute;inset:9mm;border:1px solid rgba(184,148,77,.22);pointer-events:none}
+.top-rule{position:absolute;top:0;left:0;right:0;height:3mm;background:linear-gradient(90deg,#102b46,#b8944d 50%,#102b46)}
+.ornament{position:absolute;width:24mm;height:24mm;border:1px solid #c9ad70;transform:rotate(45deg);opacity:.65}
+.ornament:after{content:"";position:absolute;inset:2mm;border:1px solid #d9c89f}
+.ornament.tl{top:-12mm;left:-12mm}.ornament.tr{top:-12mm;right:-12mm}.ornament.bl{bottom:-12mm;left:-12mm}.ornament.br{bottom:-12mm;right:-12mm}
+.brand{display:flex;align-items:center;justify-content:center;gap:3mm;margin:0 auto 2mm;color:#17344f;font-size:8pt;font-weight:800;letter-spacing:3pt}
+.brand-mark{display:grid;place-items:center;width:9mm;height:9mm;border:1px solid #b8944d;border-radius:50%;color:#a47d35;font:700 12pt Georgia,serif}
+.kicker{margin:1mm 0 1.5mm;color:#9a7839;font:700 8pt Arial,sans-serif;letter-spacing:3.2pt}
+h1{margin:0;color:#142f4b;font:700 29pt/1.08 Georgia,'Times New Roman',serif;letter-spacing:1.2pt}
+.rule{display:flex;align-items:center;justify-content:center;gap:3mm;margin:3mm auto 2mm;color:#b8944d}
+.rule:before,.rule:after{content:"";width:25mm;height:1px;background:#cbb47e}
+.rule span{font:12pt Georgia,serif}
+.award-line{margin:0;color:#657487;font:italic 11pt Georgia,serif}
+.candidate{display:flex;align-items:center;justify-content:center;gap:4mm;margin:2mm auto 1mm;min-height:17mm}
+.candidate img{width:15mm;height:15mm;object-fit:cover;border:1px solid #c6a65e;border-radius:50%;padding:1mm;background:#fff}
+.candidate-photo-fallback{display:grid;place-items:center;width:15mm;height:15mm;border:1px solid #c6a65e;border-radius:50%;background:#f5eedc;color:#173b5a;font:700 12pt Georgia,serif}.candidate-photo-fallback[hidden]{display:none}
+.candidate-name{display:inline-block;max-width:210mm;min-width:0;padding:0 8mm 1.5mm;border-bottom:1px solid #c6a65e;color:#173b5a;font:700 25pt/1.15 Georgia,'Times New Roman',serif;overflow-wrap:anywhere}
+.completion{margin:1.5mm 0 1mm;color:#667789;font:italic 10pt Georgia,serif}
+.exam-title{max-width:220mm;margin:0 auto;color:#17344f;font:700 19pt/1.15 Georgia,'Times New Roman',serif;overflow-wrap:anywhere}
+.exam-meta{margin:2mm 0 0;color:#8a7448;font-size:7.5pt;font-weight:700;letter-spacing:1.6pt;text-transform:uppercase}
+.metrics{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.5fr;width:235mm;margin:5mm auto 0;border-top:1px solid #d8c79e;border-bottom:1px solid #d8c79e;background:rgba(255,255,255,.56)}
+.metric{min-width:0;padding:3mm 3mm 2.5mm}
+.metric+.metric{border-left:1px solid #e3d8bd}
+.metric-label{display:block;margin-bottom:1.5mm;color:#8a7957;font-size:6.5pt;font-weight:800;letter-spacing:1.5pt}
+.metric-value{display:block;color:#183a56;font:700 13pt Georgia,'Times New Roman',serif;overflow-wrap:anywhere}
+.metric:first-child .metric-value{color:#987435;font-size:16pt}
+.metric:last-child .metric-value{font:700 8.5pt Arial,sans-serif}
+.bottom{display:grid;grid-template-columns:1fr 25mm 1fr;align-items:end;gap:8mm;width:235mm;margin:4mm auto 0}
+.signature{display:grid;justify-items:center;gap:1mm;color:#68798a;font-size:7pt}
+.signature-line{width:48mm;border-top:1px solid #9cabb5}
+.signature strong{color:#17344f;font:700 8pt Georgia,serif}
+.seal{display:grid;place-items:center;width:22mm;height:22mm;margin:auto;border:1px solid #b8944d;border-radius:50%;outline:1px solid #d9c391;outline-offset:2px;color:#9a7839;background:radial-gradient(circle,#fff 45%,#f5eedc 100%);font:700 6.5pt/1.3 Georgia,serif;letter-spacing:.7pt;transform:rotate(-8deg)}
+.seal b{font-size:12pt;line-height:1}
+.footer{position:absolute;left:17mm;right:17mm;bottom:7mm;display:flex;justify-content:space-between;gap:8mm;color:#7e8b98;font-size:6.5pt}.footer span{max-width:32%;min-width:0;overflow-wrap:anywhere}
+.disclaimer{position:absolute;left:17mm;right:17mm;bottom:3.5mm;color:#9aa3aa;font-size:5.8pt}
+@media screen{.certificate{box-shadow:0 10mm 24mm rgba(18,42,63,.16)}}
+@media print{html,body{width:281mm;height:194mm;background:#fff}.certificate{margin:0;box-shadow:none;break-inside:avoid}}
+@media(max-width:850px){body{padding:10px}.certificate{width:100%;height:auto;min-height:680px;padding:28px 22px 80px}.metrics{width:100%;grid-template-columns:1fr 1fr}.metric:nth-child(3){border-left:0;border-top:1px solid #e3d8bd}.metric:nth-child(4){border-top:1px solid #e3d8bd}.bottom{width:100%;gap:8px}.footer{left:22px;right:22px;bottom:35px;flex-wrap:wrap}.disclaimer{left:22px;right:22px;bottom:15px}}
+</style></head><body><main class="certificate"><div class="top-rule"></div><i class="ornament tl"></i><i class="ornament tr"></i><i class="ornament bl"></i><i class="ornament br"></i>
+<div class="brand"><span class="brand-mark">P</span><span>PROFESSIONAL HUB</span></div>
+<p class="kicker">OPEN EXAM SUITE · PERSONAL ACHIEVEMENT RECORD</p>
+<h1>CERTIFICATE OF ACHIEVEMENT</h1><div class="rule"><span>✦</span></div>
+<p class="award-line">This certificate is proudly presented to</p>
+<div class="candidate">${photoDataUrl ? `<img src="${escape(photoDataUrl)}" alt="Candidate portrait" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="candidate-photo-fallback" aria-label="Candidate initials" hidden>${escape(candidateInitials)}</span>` : `<span class="candidate-photo-fallback" aria-label="Candidate initials">${escape(candidateInitials)}</span>`}<span class="candidate-name">${escape(certificate.candidateName || 'Candidate')}</span></div>
+<p class="completion">in recognition of successfully passing the examination</p>
+<h2 class="exam-title">${escape(certificate.examTitle || 'Examination')}</h2>
+<p class="exam-meta">Exam mode · Version ${escape(certificate.examVersion || '—')} · Completed ${escape(date(certificate.completedUtc))}</p>
+<section class="metrics">
+<div class="metric"><span class="metric-label">FINAL RESULT</span><strong class="metric-value">${escape(certificate.percent)}%</strong></div>
+<div class="metric"><span class="metric-label">MARKS AWARDED</span><strong class="metric-value">${escape(certificate.earnedMarks)} / ${escape(certificate.maximumMarks)}</strong></div>
+<div class="metric"><span class="metric-label">PASS REQUIREMENT</span><strong class="metric-value">${escape(certificate.passMarkPercent)}%</strong></div>
+<div class="metric"><span class="metric-label">CERTIFICATE NUMBER</span><strong class="metric-value">${escape(certificate.certificateNumber)}</strong></div>
+</section>
+<div class="bottom">
+<div class="signature"><span class="signature-line"></span><strong>Professional Hub</strong><span>Issuing platform</span></div>
+<div class="seal"><b>✓</b><span>EXAM<br>PASSED</span></div>
+<div class="signature"><span class="signature-line"></span><strong>Open Exam Suite</strong><span>Achievement record</span></div>
+</div>
+<div class="footer"><span>Exam code: ${escape(certificate.examCode || '—')}</span><span>Attempt reference: ${escape(certificate.attemptId || 'Legacy record')}</span><span>Recorded: ${escape(date(certificate.completedUtc))}</span></div>
+<div class="disclaimer">A Professional Hub personal achievement record. This is not a third-party certification, accredited qualification or independently verified public credential.</div>
+</main><script>document.addEventListener('DOMContentLoaded',async()=>{const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));await Promise.all([...document.images].map(async image=>{await Promise.race([image.decode().catch(()=>{}),wait(1500)]);if(image.naturalWidth===0){image.hidden=true;const fallback=image.nextElementSibling;if(fallback?.classList.contains('candidate-photo-fallback'))fallback.hidden=false}}));if(document.fonts?.ready)await Promise.race([document.fonts.ready,wait(1000)]);setTimeout(()=>window.print(),250)},{once:true});</script></body></html>`);
     popup.document.close();
 }
-
 export async function prepareResultEmail(result, recipient, password) {
     if (typeof password !== 'string' || password.length < 12) throw new Error('A password of at least 12 characters is required.');
     const salt = crypto.getRandomValues(new Uint8Array(16));

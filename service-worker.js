@@ -1,4 +1,4 @@
-/* Manifest version: x94Ei8M/ */
+/* Manifest version: MTL20GKo */
 // Caution! Be sure you understand the caveats before publishing an application with
 // offline support. See https://aka.ms/blazor-offline-considerations
 
@@ -54,10 +54,10 @@ async function onFetch(event) {
         // For all navigation requests, try to serve index.html from cache,
         // unless that request is for an offline resource.
         // If you need some URLs to be server-rendered, edit the following check to exclude those URLs
-        const shouldServeIndexHtml = event.request.mode === 'navigate'
+        const shouldServeAppShell = event.request.mode === 'navigate'
             && !manifestUrlList.some(url => url === event.request.url);
 
-        const request = shouldServeIndexHtml ? 'index.html' : event.request;
+        const request = shouldServeAppShell ? 'app-shell.html' : event.request;
         const cache = await caches.open(cacheName);
         cachedResponse = await cache.match(request);
     }

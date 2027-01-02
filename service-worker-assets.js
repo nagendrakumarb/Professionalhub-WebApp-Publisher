@@ -1,5 +1,5 @@
 self.assetsManifest = {
-  "version": "40Cro3FX",
+  "version": "x94Ei8M/",
   "assets": [
     {
       "hash": "sha256-AbpHGcgLb+kRsJGnwFEktk7uzpZOCcBY74+YBdrKVGs=",
@@ -170,12 +170,12 @@ self.assetsManifest = {
       "url": "_content/Radzen.Blazor/fonts/SourceSans3VF-Upright.ttf.woff2"
     },
     {
-      "hash": "sha256-H24qJF6p0VueOIq3VH1vxzic4aD03dgiJ06HHt86at4=",
-      "url": "_framework/CanonicalInfrastructure.Yaml.l7d07m91ik.wasm"
+      "hash": "sha256-j10JEbtX90wn0ZnVdt4NTrCeWZHsaIakUZP/BvOUl24=",
+      "url": "_framework/CanonicalInfrastructure.Yaml.vwjz6m3c83.wasm"
     },
     {
-      "hash": "sha256-1H0RkkRIAYAdbMGF3CiITt51KakfEcv+7V7MqhPOtN4=",
-      "url": "_framework/CanonicalWorkspace.cq2spy4be3.wasm"
+      "hash": "sha256-0ZNrNVdoOxi9ZYdfiDmo7uhWwnqX8joQ6B1HdbIzjNY=",
+      "url": "_framework/CanonicalWorkspace.fcfurmfr2j.wasm"
     },
     {
       "hash": "sha256-27G/HDDJYeNbHY8ohskPu4Duwba6Q8a0W81XZAo5+5s=",
@@ -310,24 +310,24 @@ self.assetsManifest = {
       "url": "_framework/OllamaSharp.a0rcpwpf1k.wasm"
     },
     {
-      "hash": "sha256-54wiKiGTKnBCwR4kBT7liBhIJMZfNFVSN7J6uDpR8rc=",
-      "url": "_framework/OmniFlow.MAF.Agents.Razor.7guzcrnrrc.wasm"
+      "hash": "sha256-utvbBeU/9Pk2rpxoBG5b22z708fOtxSYVxursJjm0V4=",
+      "url": "_framework/OmniFlow.MAF.Agents.Razor.mtdzvzkiy9.wasm"
     },
     {
-      "hash": "sha256-jTk1eBjYQ23ZlZkzRN04hXhnhM6RZVxKopVmL9nuvMc=",
-      "url": "_framework/OmniFlow.MAF.Agents.buzovfqxpq.wasm"
+      "hash": "sha256-TzFb74z/dCXBKOuixw+0Ldd9WykwipK8Zno1Md8DF3M=",
+      "url": "_framework/OmniFlow.MAF.Agents.tdgfalpuqb.wasm"
     },
     {
-      "hash": "sha256-fSBx5DQ0nE0SPygeCd+U+Z35NHsVq/4Ze5E5yPfoIpw=",
-      "url": "_framework/OpenExamSuite.Core.d4ucxn8ojl.wasm"
+      "hash": "sha256-/xQTKsN5BtHdosDpsqovzp3Th3FIm5Li8eVFzGW6nHg=",
+      "url": "_framework/OpenExamSuite.Core.txwtj30bw1.wasm"
     },
     {
-      "hash": "sha256-/EiEE+Sz4/WGOkLxe7dznMTw9qPPfqqATmS9KEEYy0g=",
-      "url": "_framework/OpenExamSuite.ExamIO.4k7bs0mrye.wasm"
+      "hash": "sha256-G924oTQD8TmVmy9qGqc9vyGt9xZFtR6f3ZrVLaq1Drc=",
+      "url": "_framework/OpenExamSuite.ExamIO.dqv1k23z4r.wasm"
     },
     {
-      "hash": "sha256-jwo2FAmPjFptdtg4Lcv9t82At80yV6SosmPza4PDk00=",
-      "url": "_framework/OpenExamSuite.Logging.jzpw3rh2e2.wasm"
+      "hash": "sha256-ILYER1C8Rv7bi4jCuPhVNgh7I0b39nKeLkxsMGnUqX0=",
+      "url": "_framework/OpenExamSuite.Logging.8y531en000.wasm"
     },
     {
       "hash": "sha256-xwjCYY+nMEoapL4W4M3L4V3cLbgESPl+pr1JEwFNFOs=",
@@ -354,16 +354,16 @@ self.assetsManifest = {
       "url": "_framework/PdfSharp.s69664j9pi.wasm"
     },
     {
-      "hash": "sha256-Odu2ymY/zI/YATKs5/wkbgYfJOwQyr82wAm24pWPDQw=",
-      "url": "_framework/ProfessionalHub.AI.PortableRuntime.zx431aynfj.wasm"
+      "hash": "sha256-bVkMxmtmkiyu1v9qhiFnKxTU3gz44vXU7KO0vu5WlCc=",
+      "url": "_framework/ProfessionalHub.AI.PortableRuntime.j0cvsbzu8i.wasm"
     },
     {
-      "hash": "sha256-7at7yM0zpSysSbORNtiCt1E4dv0fL4ossRowIr9flbQ=",
-      "url": "_framework/ProfessionalHub.Core.vtu0k9ix6u.wasm"
+      "hash": "sha256-d2uP+5/SeYPZqmQ0NgziGFcrt0EOtWHTsyS/yLqlNr8=",
+      "url": "_framework/ProfessionalHub.Core.pwjbnttyxz.wasm"
     },
     {
-      "hash": "sha256-rfkOxfzMHGAzV7LCyFqD8BuQJEjqkFnbUv7JWtBe+8g=",
-      "url": "_framework/ProfessionalHub.pp5rcuug14.wasm"
+      "hash": "sha256-gtNwFOjMqgw/3Qp4TWyfnkzmOhKtMrA2Lo+F4K56+tc=",
+      "url": "_framework/ProfessionalHub.e9ba4mat97.wasm"
     },
     {
       "hash": "sha256-CA1wXkif2eDEuNlpvC3RODWssdxQyADXaF3tpYDailg=",
@@ -698,7 +698,7 @@ self.assetsManifest = {
       "url": "_framework/de/Radzen.Blazor.resources.xiuphokaq2.wasm"
     },
     {
-      "hash": "sha256-up1jIX5dE8sRLhYD5mrTEnU6JaNbF64XkNWb0OPq9nk=",
+      "hash": "sha256-RgD7wpOnBgpNSqVrhGFk1dmg8Z9d/ZcfwWcZ/nYxd9U=",
       "url": "_framework/dotnet.js"
     },
     {
@@ -764,6 +764,10 @@ self.assetsManifest = {
     {
       "hash": "sha256-AP7sqEbLmiNFZH4kQF9RdvHRTlXLRVjbauFX9/uI6Sk=",
       "url": "appsettings.json"
+    },
+    {
+      "hash": "sha256-KH3V5IKSN5A0bVEq3k2ooxt381G4/nLdzWgUg2c8thk=",
+      "url": "ats-score-methodology.html"
     },
     {
       "hash": "sha256-4eQ9aOJfPdzMLDjanK0ARYX7aIct5F8rj/lBcwt5+aM=",
@@ -838,7 +842,7 @@ self.assetsManifest = {
       "url": "icon-512.png"
     },
     {
-      "hash": "sha256-NSJNrncAbODsWAHcCDv60h9SqFEt6Eoytoj0p+GZK0s=",
+      "hash": "sha256-Di2KGZtPjqfBR5nrMlPcUWbaUitKqH0b5HBahPAtqSY=",
       "url": "index.html"
     },
     {
@@ -954,11 +958,11 @@ self.assetsManifest = {
       "url": "resume-guide.html"
     },
     {
-      "hash": "sha256-glVekBxwTGG7zHqRAhlBpNWrq3QLSwO0WoUncllHt/Y=",
+      "hash": "sha256-2/PMwTKBgfZEuI3v73Nh5gkNEdf/hpaLYt9oefd4g58=",
       "url": "robots.txt"
     },
     {
-      "hash": "sha256-tsmZgXnQllOlqmBXfUR1oHlZIGK/oHQpXVREJTyCZGM=",
+      "hash": "sha256-/c2snM1TZVh1jcOwL5Ylfcig+AYFNsGe41bBCa94ops=",
       "url": "sitemap.xml"
     },
     {

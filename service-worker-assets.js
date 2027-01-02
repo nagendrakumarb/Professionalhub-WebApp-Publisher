@@ -1,5 +1,5 @@
 self.assetsManifest = {
-  "version": "ZpTElukk",
+  "version": "vdf8X7zL",
   "assets": [
     {
       "hash": "sha256-AbpHGcgLb+kRsJGnwFEktk7uzpZOCcBY74+YBdrKVGs=",
@@ -170,12 +170,12 @@ self.assetsManifest = {
       "url": "_content/Radzen.Blazor/fonts/SourceSans3VF-Upright.ttf.woff2"
     },
     {
-      "hash": "sha256-TTG4HPUfa5tO7rvDt1aChDUJUwAZgzMtnaSOn9mDAgk=",
-      "url": "_framework/CanonicalInfrastructure.Yaml.9t7zf8huug.wasm"
+      "hash": "sha256-EiMyixtY06idemGOaUlwzAQCLTz8XRYcHKpaF7KYuxc=",
+      "url": "_framework/CanonicalInfrastructure.Yaml.ek575kx7r9.wasm"
     },
     {
-      "hash": "sha256-/JFO8aieIg+MRtRGLxS+kzUTLFCKvqHWkmbUxKXz1P4=",
-      "url": "_framework/CanonicalWorkspace.cqte8qryqw.wasm"
+      "hash": "sha256-VoynLlP6nBP1UsvUH82BKU5CTPOcfrl1fMLsEBhZSuo=",
+      "url": "_framework/CanonicalWorkspace.6h8fn9eilq.wasm"
     },
     {
       "hash": "sha256-27G/HDDJYeNbHY8ohskPu4Duwba6Q8a0W81XZAo5+5s=",
@@ -310,24 +310,24 @@ self.assetsManifest = {
       "url": "_framework/OllamaSharp.a0rcpwpf1k.wasm"
     },
     {
-      "hash": "sha256-U+ucj+1ZdJywqJ9bcA4pvXuHKUmxbFFWecpMcz8OKQk=",
-      "url": "_framework/OmniFlow.MAF.Agents.5e7l07gyko.wasm"
+      "hash": "sha256-P6docJmXl6mxAiU2M2G0ybkFkrqGWfSQXPZlyzzqarQ=",
+      "url": "_framework/OmniFlow.MAF.Agents.5j9udcn2ad.wasm"
     },
     {
-      "hash": "sha256-t49BuJfJHKiiWalEaVarsxcnZv4kMT0YlNS4hH1I+Mw=",
-      "url": "_framework/OmniFlow.MAF.Agents.Razor.94bkvb3lkd.wasm"
+      "hash": "sha256-iirkwWk8bRmEREVLRwn1xHFviegjmahOhOdDl4bbzqU=",
+      "url": "_framework/OmniFlow.MAF.Agents.Razor.a300tuqj37.wasm"
     },
     {
-      "hash": "sha256-JWkYw34sRyDyMZDIbVqWWl/Mkb3OTNNH5YB5/6+etD4=",
-      "url": "_framework/OpenExamSuite.Core.vf6l3k5yva.wasm"
+      "hash": "sha256-YSjNgDSglLtAtxRA4PYrRnezBM8fosi+RqlrTv/GLhk=",
+      "url": "_framework/OpenExamSuite.Core.1k1ex6xaqv.wasm"
     },
     {
-      "hash": "sha256-yk4cidmTDOmr2h2+dDJ68NmiTInQjsCpT7MNJT7ZfkA=",
-      "url": "_framework/OpenExamSuite.ExamIO.uem7on7482.wasm"
+      "hash": "sha256-sL7IshOOs6qciMyf8EyQNntyq4fG8EVHoF02d2LoFy8=",
+      "url": "_framework/OpenExamSuite.ExamIO.sls6r4ifvo.wasm"
     },
     {
-      "hash": "sha256-gue/RPL3ByZtVLok4lTh9QdDO44Tq/ZcZSdE7A0l5pU=",
-      "url": "_framework/OpenExamSuite.Logging.uh0097w3i0.wasm"
+      "hash": "sha256-N/8L0Day5zsU4/Y7aiq9pByjz5Ql/iaNq8QuuNexhNc=",
+      "url": "_framework/OpenExamSuite.Logging.r3f774ssof.wasm"
     },
     {
       "hash": "sha256-xwjCYY+nMEoapL4W4M3L4V3cLbgESPl+pr1JEwFNFOs=",
@@ -354,16 +354,16 @@ self.assetsManifest = {
       "url": "_framework/PdfSharp.s69664j9pi.wasm"
     },
     {
-      "hash": "sha256-I4QGKQ+uN548sIhWK6mGkSWnZW8DUy4wVSczsNxRx7E=",
-      "url": "_framework/ProfessionalHub.AI.PortableRuntime.7vs84j1aam.wasm"
+      "hash": "sha256-AaIr/5/53Z7Aha3K0dwJiCsh1BSgGydm8vKp0SR70VE=",
+      "url": "_framework/ProfessionalHub.7meknogcdw.wasm"
     },
     {
-      "hash": "sha256-xRZU49e538PbbKy2QfKMygg7N2dU3NJAvD3JAxvTKz8=",
-      "url": "_framework/ProfessionalHub.Core.fjcblszay0.wasm"
+      "hash": "sha256-HmTSP8VaVrfsRtLWYauoHdF4z2KKQqrb5MalctZRyCo=",
+      "url": "_framework/ProfessionalHub.AI.PortableRuntime.ig5djr8eah.wasm"
     },
     {
-      "hash": "sha256-D5DR6Ay3NebLNNKfu51EM+Y6Si785f5WeMYOPV3lpCg=",
-      "url": "_framework/ProfessionalHub.dxce3lyjtj.wasm"
+      "hash": "sha256-HzKVQ4flzEEuctwckoryjqh4yZpbrDwH7bxLzdjnEdI=",
+      "url": "_framework/ProfessionalHub.Core.vc9v5z2d7r.wasm"
     },
     {
       "hash": "sha256-CA1wXkif2eDEuNlpvC3RODWssdxQyADXaF3tpYDailg=",
@@ -698,7 +698,7 @@ self.assetsManifest = {
       "url": "_framework/de/Radzen.Blazor.resources.xiuphokaq2.wasm"
     },
     {
-      "hash": "sha256-JIOp1NHzmkBbYQjXqErJc3Hk51xIW6gFUEW0QR3YPug=",
+      "hash": "sha256-EZx64dCzfVxD0i9UfWpszkcCK1yjuoBaBCZ7igZckDQ=",
       "url": "_framework/dotnet.js"
     },
     {
@@ -846,7 +846,7 @@ self.assetsManifest = {
       "url": "icon-512.png"
     },
     {
-      "hash": "sha256-cU+797KKYSIwlUVkXzuO5zVmyGIct6zllYAj1PrkxdE=",
+      "hash": "sha256-Ah3Flb5fB1ELKf0vYvt50OiZStmi/WAACdQeGzBdPiI=",
       "url": "index.html"
     },
     {

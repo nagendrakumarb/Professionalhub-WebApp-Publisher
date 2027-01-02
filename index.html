@@ -8,8 +8,7 @@
     <meta name="google-adsense-account" content="ca-pub-8487728962349258" />
     <script>
         // Load AdSense only on the public editorial homepage.
-        // GitHub Pages serves index.html as the SPA fallback for app routes,
-        // so a static loader here would also run before app-shell.html replaces the page.
+        // App routes use the noindex Blazor application shell and must never load ads.
         if (location.pathname === "/" || location.pathname === "/index.html") {
             const adsenseScript = document.createElement("script");
             adsenseScript.async = true;
